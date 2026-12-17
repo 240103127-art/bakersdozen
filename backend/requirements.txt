@@ -15,3 +15,4 @@ sentence-transformers>=3.0
 # evaluation notebook
 pandas>=2.0
 jupyter
+tzdata
