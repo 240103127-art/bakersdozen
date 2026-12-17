@@ -1,0 +1,3 @@
+# V formation
+
+In a V formation one dancer stands at the point and the others spread out behind in two wings, like the letter V. With the point downstage, the V pushes energy toward the audience and highlights the leader, which is great for openings and powerful hits in hip-hop and krump. An inverted V puts the point upstage and frames whoever stands in the middle front. A V works for any odd number of dancers: 5, 7, 9, 11 or 13. With an even number, put two dancers at the point or leave one wing a dancer shorter. Keep equal spacing on both wings and check sight lines so the back dancers are not hidden.

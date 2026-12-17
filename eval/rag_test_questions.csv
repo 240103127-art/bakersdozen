@@ -1,0 +1,36 @@
+id,question,reference_answer,source_doc
+q01,Why is the club called Baker's Dozen?,A baker's dozen is 13 (one more than a dozen); the idea is to always give one more than expected,club_name_meaning
+q02,Where does the phrase baker's dozen come from?,Medieval English bakers added a 13th loaf to avoid being accused of short weight,club_name_meaning
+q03,Who is in the club government?,"The Head, the Vice Head and the Coordinator",club_roles_government
+q04,Can a regular member add a guest performance event on the website?,"No, only the Head, Vice Head or Coordinator can create events",club_roles_government
+q05,Do excused absences lower my attendance rate?,"No, excused absences do not lower the rate; late still counts as attended",attendance_policy_template
+q06,How is the attendance rate calculated?,(present + late) divided by the counted rehearsals,attendance_policy_template
+q07,Which side is stage left when I look from the audience?,Stage left is the performer's left which is the audience's right,stage_directions
+q08,What is the strongest position on a proscenium stage?,Downstage center,stage_directions
+q09,What formations work well for 13 dancers?,"V with 6 per wing, staggered 4-5-4, lines 5-3-5, pyramid 1-2-3-3-4, circle of 12 with a soloist, 6-1-6 split, X, arc",formations_13_dancers
+q10,Give me a formation sequence for 10 dancers,"Clump opening, staggered, diagonal ripple, two groups battle, V climax, pyramid with levels finish",formations_10_dancers
+q11,What is a staggered window formation?,Back row dancers stand in the gaps between front row dancers so everyone is visible,formation_staggered
+q12,How long should a transition between formations be?,Usually 2 to 8 counts,transitions
+q13,How many counts are in one eight and how many bars is it?,Eight counts which is usually two bars of 4/4,counts_and_music
+q14,What is the difference between a canon and a ripple?,A canon starts the same move at different times; a ripple is a fast canon travelling down a line like a wave,choreo_devices
+q15,What is krump and where does it come from?,"An expressive, aggressive street style from South Central Los Angeles in the early 2000s, developed from clowning",style_krump
+q16,What tempo is typical for house music?,Around 118-128 BPM,style_house
+q17,Who created locking?,Don Campbell around 1970 in Los Angeles,style_locking
+q18,What are the four elements of breaking?,"Toprock, footwork/downrock, power moves and freezes",style_breaking
+q19,What music fits a savage hard-hitting intro?,"Phonk (Memphis samples, cowbells, heavy 808), also krump beats / hard trap",style_phonk
+q20,What is waacking known for?,Fast rotational arm movements over and behind the shoulder plus strong poses,style_waacking
+q21,How long should a warm-up be?,10-15 minutes,warm_up
+q22,Should we do deep static stretching before rehearsal?,"No, save long static stretches for the end; they can reduce power before explosive moves",warm_up
+q23,What should a performance mix length be for a guest performance?,Usually 2 to 4 minutes,music_mix
+q24,What should we confirm with organizers before a guest performance?,"Date, time, address, arrival time, performance name, slot length, music, stage size and floor, entrances and exits",guest_checklist
+q25,What is a tech rider?,"A short note for organizers listing the music file and length, start and end cues, lighting, number of dancers and microphones",sound_check
+q26,How early should we arrive on performance day?,At least an hour early,performance_day
+q27,How do I take a photo strip with the club logo?,Use the Photobooth page: choose layout and filter then Shoot; logo is added at the bottom and you can download PNG or PDF,photobooth_guide
+q28,How do I see how dancers travel between formations?,Turn on paths in the formations editor and press Play,formations_editor_guide
+q29,What is a cypher?,A circle where dancers take turns going into the middle to freestyle,cypher
+q30,What outfits should the club wear for performances?,Shared palette such as black with red or yellow accents plus a matching item like club t-shirts or cargo pants,costumes
+q31,What is an X formation and how many dancers per arm for 13?,Two diagonals crossing at center; one dancer in the center and three on each arm,formation_x
+q32,How should a two-hour rehearsal be structured?,"15 min warm-up, 10 review, 45 new choreography, 30 formations, 15 run-throughs, 5 notes and cool-down",rehearsal_planning
+q33,Why do we use spike marks?,Small tape marks on the floor fix spacing on a real stage,levels_spacing
+q34,What tempo range is good for grooves and hard hits?,85-100 BPM,choosing_music
+q35,What should I do if I feel dizzy at rehearsal?,"Stop, sit down and tell the coordinator",hydration

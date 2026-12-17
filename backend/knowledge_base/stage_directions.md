@@ -1,0 +1,3 @@
+# Stage directions
+
+Stage directions are given from the performer's point of view, facing the audience. Downstage is the front of the stage, closest to the audience; upstage is the back. Stage left is the performer's left, which is the audience's right; stage right is the performer's right, the audience's left. Center stage is the middle. Combining them gives nine areas: upstage left, upstage center, upstage right, center left, center, center right, downstage left, downstage center and downstage right. Downstage center is the strongest position on a proscenium stage, so soloists and leads are often placed there. The club formations editor shows the stage from the audience view, with the audience at the bottom.

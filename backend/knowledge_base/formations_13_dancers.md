@@ -1,0 +1,3 @@
+# Formation ideas for 13 dancers
+
+Thirteen is the club's number, and it is an odd number, which makes it perfect for centered shapes with one leader. Good arrangements: V with one at the point and 6 on each wing; staggered 4-5-4; three lines 5-3-5; pyramid 1-2-3-3-4; circle of 12 with a soloist in the middle; two groups of 6 with one dancer in the center (6-1-6); an X of two diagonals crossing at the center dancer; an arc of 13. For a full piece try: block opening, 6-1-6 split for a call-and-response, 4-5-4 window for the main chorus, X for canons, V for the climax and a 1-3-4-5 pyramid finish.

@@ -1,0 +1,3 @@
+# Choreographic devices
+
+Choreographic devices make group pieces interesting. Unison: everyone does the same move at the same time. Canon: the same move started at different times, one after another. Ripple: a fast canon that travels down a line like a wave. Contrast: dancers do different moves at the same time. Levels: low (floor), middle and high (standing, jumps). Accumulation: one dancer starts, others join step by step. Call and response: one group moves, the other answers. Freeze: some dancers stop while others move. Combining formations with these devices is the core of strong choreography.

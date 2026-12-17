@@ -1,0 +1,3 @@
+# Dance tasks and TikTok choreographies
+
+The Coordinator gives out dance tasks on the Tasks page. A task has a title, a TikTok link, notes and a deadline. Pasting a TikTok link shows the video's title, author and the video itself on the site. A task can be given to one person (a solo), to a group of members who learn it together, or to everyone in the club. Members get a pop-up with their new tasks when they open the site, and they press Done when they have learned the choreography. The Coordinator sees who has finished and who has not. Tasks with a deadline in the next three days are highlighted, and overdue ones are marked in red. Tip for learning a TikTok choreography: slow the video down, learn it eight counts at a time, film yourself and compare with the original.

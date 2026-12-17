@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BAKER'S DOZEN · SDU</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/css/fonts.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <a href="#/" class="brand">
+      <img src="/assets/logo.png" alt="Baker's Dozen logo" />
+      <span class="brand-text">BAKER'S<b>DOZEN</b></span>
+    </a>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav class="nav" id="nav"></nav>
+    <div class="userbox" id="userbox"></div>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <footer class="footer">
+    <span>BAKER'S DOZEN · SDU DANCE CLUB</span>
+    <span class="footer-13">13</span>
+    <span>ONE MORE THAN EXPECTED</span>
+  </footer>
+
+  <!-- the two AI girls -->
+  <div class="girls" id="girls">
+    <div class="girls-bubble" id="girlsBubble">Psst… ask us anything 👀</div>
+    <div class="girls-stage" id="girlsStage">
+      <img class="girl girl-l" id="girlL" src="/assets/girl-l-wave.png" alt="" draggable="false" />
+      <img class="girl girl-r" id="girlR" src="/assets/girl-r-wave.png" alt="" draggable="false" />
+      <img class="girls-pair" id="girlsPair" src="/assets/girls-think.png" alt="" draggable="false" />
+    </div>
+    <div class="girls-shadow"></div>
+  </div>
+
+  <section class="chat" id="chat" aria-hidden="true">
+    <div class="chat-head">
+      <img src="/assets/girls-wink.png" alt="" />
+      <div>
+        <b>THE DOZEN GIRLS</b>
+        <small id="chatStatus">AI assistants · hall, events, tasks, formations, music</small>
+      </div>
+      <button class="icon-btn" id="chatClear" title="New chat">↺</button>
+      <button class="icon-btn" id="chatClose" title="Close">✕</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-chips" id="chatChips"></div>
+    <form class="chat-input" id="chatForm">
+      <input id="chatText" autocomplete="off" placeholder="Is the hall ours this week?" />
+      <button class="btn btn-red" type="submit">SEND</button>
+    </form>
+  </section>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
