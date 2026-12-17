@@ -1,4 +1,4 @@
-import { api, esc, isGov, guard, openModal, formData, fmtDay, isoDate, avatar, $, $$ } from "../core.js";
+import { api, esc, isGov, canSchedule, guard, openModal, formData, fmtDay, isoDate, avatar, $, $$ } from "../core.js";
 
 const STATUSES = ["present", "late", "absent", "excused"];
 
@@ -7,8 +7,8 @@ export default async function attendance(view) {
   view.innerHTML = `
   <div class="page-head">
     <div><div class="kicker">roll call</div><h1 class="page-title">Atten<span class="red">dance</span></h1>
-    <p class="sub">${gov ? "Create a rehearsal, then tap a status for every member." : "Your rehearsals and the crew's attendance."}</p></div>
-    ${gov ? `<button class="btn btn-red" id="newReh">+ Rehearsal</button>` : ""}
+    <p class="sub">${gov ? "Pick a rehearsal, then tap a status for every member. The Vice Head sets the schedule on the Rehearsals page." : "Your rehearsals and the crew's attendance."}</p></div>
+    ${canSchedule() ? `<a class="btn btn-red" href="#/rehearsals">Edit the schedule</a>` : ""}
   </div>
   <div class="grid grid-side">
     <div class="card slash" id="roll"><div class="empty">Pick a rehearsal on the right.</div></div>
@@ -48,7 +48,7 @@ export default async function attendance(view) {
     roll.innerHTML = `
       <div class="page-head" style="margin-bottom:12px"><div><h3 style="margin:0">${fmtDay(r.date)} · ${esc(r.start_time)}</h3>
       <div class="muted small">${esc(r.location || "")}${r.note ? " · " + esc(r.note) : ""}</div></div>
-      ${gov ? `<div class="actions"><button class="btn btn-sm btn-ghost" id="allPresent">All present</button><button class="btn btn-sm btn-ghost" id="delReh">Delete</button><button class="btn btn-sm btn-red" id="saveRoll">Save</button></div>` : ""}</div>
+      ${gov ? `<div class="actions"><button class="btn btn-sm btn-ghost" id="allPresent">All present</button>${canSchedule() ? `<button class="btn btn-sm btn-ghost" id="delReh">Delete</button>` : ""}<button class="btn btn-sm btn-red" id="saveRoll">Save</button></div>` : ""}</div>
       <table class="tbl"><tbody>${list.map((m) => `<tr><td><div class="person">${avatar(m, "sm")}${esc(m.full_name)}</div></td>
         <td style="text-align:right">${gov ? `<div class="status-btns" data-u="${m.id}" style="justify-content:flex-end">${STATUSES.map((s) =>
           `<button data-s="${s}" class="${marks[m.id] === s ? "on" : ""}">${s.toUpperCase()}</button>`).join("")}</div>`

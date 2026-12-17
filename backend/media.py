@@ -61,6 +61,7 @@ def delete(url: str | None) -> None:
 
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".webm"}
 VIDEO_EXT = {".mp4", ".mov", ".webm", ".m4v", ".mkv"}
+FORMATION_EXT = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".webm"}
 
 
 async def save_upload(upload, folder: str, allowed: set[str], max_mb: int) -> tuple[str, int]:

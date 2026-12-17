@@ -1,4 +1,5 @@
 // Shared helpers: API client, auth state, toast, modal, formatting.
+import { MONTHS, DAYS } from "./i18n.js";
 export const state = { user: null };
 
 export function token() { return localStorage.getItem("bd_token"); }
@@ -54,8 +55,6 @@ export function formData(form) {
   return o;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export function parseLocal(s) { // "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM"
   const [d, t = "00:00"] = s.split("T");
   const [y, m, dd] = d.split("-").map(Number);
@@ -64,6 +63,7 @@ export function parseLocal(s) { // "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM"
 }
 export const fmtDay = (s) => { const d = parseLocal(s); return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 export const fmtTime = (s) => (s.includes("T") ? s.split("T")[1].slice(0, 5) : s.slice(0, 5));
+export const fmtShort = (s) => { const d = parseLocal(s); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 export const month = (s) => MONTHS[parseLocal(s).getMonth()];
 export const dayNum = (s) => parseLocal(s).getDate();
 export const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -80,6 +80,8 @@ export function textColorFor(hex) {
 
 export const canArrange = () => !!state.user?.can_arrange;
 export const canGiveTasks = () => !!state.user?.can_give_tasks;
+export const isHead = () => !!state.user?.is_head;
+export const canSchedule = () => !!state.user?.can_schedule;
 
 // Round photo of a member (falls back to initials on their color).
 export function avatar(m, cls = "") {
@@ -125,7 +127,6 @@ export const ICONS = {
   tasks: P('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5L16 9.5"/>'),
   events: P('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   attendance: P('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 11l2 2 4-4"/>'),
-  hall: P('<path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-6h6v6"/>'),
   formations: P('<circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>'),
   gallery: P('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
   photobooth: P('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
@@ -134,6 +135,19 @@ export const ICONS = {
   members: P('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6.2 4.4 2 5 5"/>'),
   logout: P('<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H4"/>'),
 };
+
+// Small UI icons (stroke, inherit colour) used inline in text.
+const UI = {
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" stroke="none"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  refresh: '<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.2 2-4 .2 1.5 1 2.2 1.8 2.2C10.5 8 11 5.5 12 3z"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+};
+export const ico = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${UI[name] || ""}</svg>`;
 
 // Multipart upload with a progress callback (for big music / video files).
 export function uploadForm(path, form, onProgress) {

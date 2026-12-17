@@ -2,7 +2,7 @@ id,question,reference_answer,source_doc
 q01,Why is the club called Baker's Dozen?,A baker's dozen is 13 (one more than a dozen); the idea is to always give one more than expected,club_name_meaning
 q02,Where does the phrase baker's dozen come from?,Medieval English bakers added a 13th loaf to avoid being accused of short weight,club_name_meaning
 q03,Who is in the club government?,"The Head, the Vice Head and the Coordinator",club_roles_government
-q04,Can a regular member add a guest performance event on the website?,"No, only the Head, Vice Head or Coordinator can create events",club_roles_government
+q04,Can a regular member add a guest performance event on the website?,"No, only the Head can create events",club_roles_government
 q05,Do excused absences lower my attendance rate?,"No, excused absences do not lower the rate; late still counts as attended",attendance_policy_template
 q06,How is the attendance rate calculated?,(present + late) divided by the counted rehearsals,attendance_policy_template
 q07,Which side is stage left when I look from the audience?,Stage left is the performer's left which is the audience's right,stage_directions
@@ -34,3 +34,7 @@ q32,How should a two-hour rehearsal be structured?,"15 min warm-up, 10 review, 4
 q33,Why do we use spike marks?,Small tape marks on the floor fix spacing on a real stage,levels_spacing
 q34,What tempo range is good for grooves and hard hits?,85-100 BPM,choosing_music
 q35,What should I do if I feel dizzy at rehearsal?,"Stop, sit down and tell the coordinator",hydration
+q36,Who sets the weekly rehearsal schedule on the website?,"The Vice Head (and the Head) on the Rehearsals page: day, time, place and what we will work on",club_roles_government
+q37,Where can I find the video and the song of one performance?,"On the Performances page: each performance card shows its video, song and formation",website_guide
+q38,When and how was the club founded?,In 2017 by a team of 13 dancers who were not students; they gave master classes which let them use the university dance hall and later took in students,club_history
+q39,Who were the first members of Baker's Dozen?,13 dancers who were not SDU students,club_history

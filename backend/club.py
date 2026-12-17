@@ -20,14 +20,6 @@ def week_bounds(day: date | None = None) -> tuple[date, date]:
     return start, start + timedelta(days=6)
 
 
-# ---------- hall ----------
-def hall_bookings(start: str, end: str) -> list[dict]:
-    with db() as conn:
-        return rows(conn.execute(
-            "SELECT * FROM hall_bookings WHERE date BETWEEN ? AND ? ORDER BY date, start_time",
-            (start, end)))
-
-
 # ---------- events ----------
 def upcoming_events(limit: int = 10, include_past: bool = False) -> list[dict]:
     now = today().isoformat() if os.getenv("CLUB_TODAY") else datetime.now(TZ).strftime("%Y-%m-%dT%H:%M")

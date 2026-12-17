@@ -1,17 +1,17 @@
 // The crew: everyone sees the members; the government can add, edit and remove them.
-import { api, esc, state, isGov, guard, openModal, formData, PALETTE, avatar, pickFiles, resizeImage, $, $$ } from "../core.js";
+import { api, esc, state, isGov, isHead, guard, openModal, formData, PALETTE, avatar, pickFiles, resizeImage, $, $$ } from "../core.js";
 
 const ROLES = { head: "Head", vice_head: "Vice Head", coordinator: "Coordinator", member: "Member" };
 const ROLE_NOTE = { head: "Leads the club", vice_head: "Makes the arrangements", coordinator: "Gives out the TikTok tasks", member: "Dancer" };
 const ORDER = { head: 0, vice_head: 1, coordinator: 2, member: 3 };
 
 export default async function members(view) {
-  const gov = isGov();
+  const gov = isGov(), head = isHead();
   view.innerHTML = `
   <div class="page-head">
-    <div><div class="kicker">${gov ? "government can edit" : "the dozen"}</div><h1 class="page-title">The <span class="red">crew</span></h1>
-    <p class="sub">${gov ? "Add members so they can log in. Click a photo to change it." : "Everyone in Baker's Dozen. Want a new photo? Click your name in the top bar."}</p></div>
-    ${gov ? `<button class="btn btn-red" id="addM">+ Member</button>` : ""}
+    <div><div class="kicker">${head ? "head can edit" : "the dozen"}</div><h1 class="page-title">The <span class="red">crew</span></h1>
+    <p class="sub">${head ? "Add members so they can log in. Click a photo to change it." : "Everyone in Baker's Dozen. Want a new photo? Click your name in the top bar."}</p></div>
+    ${head ? `<button class="btn btn-red" id="addM">+ Member</button>` : ""}
   </div>
   <div id="mList"></div>`;
 
@@ -22,9 +22,9 @@ export default async function members(view) {
       <div class="crew-card ${m.role !== "member" ? "gov" : ""}" style="--ring:${esc(m.color)}">
         <div class="crew-photo" ${gov || m.id === state.user.id ? `data-ph="${m.id}" title="Change photo"` : ""}>${avatar(m, "xl")}</div>
         <b>${esc(m.full_name)}</b>
-        ${m.role !== "member" ? `<span class="tag ${m.role === "head" ? "" : m.role === "vice_head" ? "l" : "y"}">${ROLES[m.role]}</span>` : `<span class="muted small">@${esc(m.username)}</span>`}
-        <span class="small muted">${ROLE_NOTE[m.role]}</span>
-        ${gov ? `<div class="actions" style="justify-content:center;margin-top:6px"><button class="btn btn-sm btn-ghost" data-edit="${m.id}">Edit</button>
+        ${m.role !== "member" ? `<span class="tag ${m.role === "head" ? "" : m.role === "vice_head" ? "l" : "y"}">${ROLES[m.role]}</span>` : gov ? `<span class="muted small">@${esc(m.username)}</span>` : ""}
+        ${m.role === "member" ? `<span class="small muted">${ROLE_NOTE[m.role]}</span>` : ""}
+        ${head ? `<div class="actions" style="justify-content:center;margin-top:6px"><button class="btn btn-sm btn-ghost" data-edit="${m.id}">Edit</button>
           ${m.id !== state.user.id ? `<button class="btn btn-sm btn-ghost" data-del="${m.id}">Remove</button>` : ""}</div>` : ""}
       </div>`).join("")}</div>`;
     $$("[data-edit]").forEach((b) => (b.onclick = () => form(list.find((x) => x.id === +b.dataset.edit))));

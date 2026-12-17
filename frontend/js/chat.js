@@ -1,10 +1,11 @@
 // The two AI girls: cursor-reactive mascots + chatbot panel backed by the LangGraph agent.
 import { api, state, esc, $ } from "./core.js";
+import { LANG } from "./i18n.js";
 import { miniStage } from "./stage-mini.js";
 
 const IMG = (n) => `/assets/${n}.png`;
 const CHIPS = [
-  "Is the dance hall ours this week?",
+  "When is the next rehearsal and what do we work on?",
   "What arrangement can we do for 13 people?",
   "Formation ideas for 10 people",
   "When is our next performance?",
@@ -13,7 +14,7 @@ const CHIPS = [
   "Who has the best attendance?",
   "Why are we called Baker's Dozen?",
 ];
-const BUBBLES = ["Psst… ask us anything 👀", "Hall's free? We know.", "Need a formation? 💃", "Got your TikTok tasks?", "13 > 12. Always."];
+const BUBBLES = ["Psst… ask us anything 👀", "Rehearsal time? We know.", "Need a formation? 💃", "Got your TikTok tasks?", "13 > 12. Always."];
 
 let history = [];
 try { history = JSON.parse(sessionStorage.getItem("bd_chat") || "[]"); } catch { history = []; }
@@ -63,6 +64,7 @@ export function initGirls() {
     setTimeout(openChat, 380);
   });
 
+  girls.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); girls.click(); } });
   $("#chatClose").onclick = closeChat;
   $("#chatClear").onclick = () => { history = []; save(); renderAll(); };
   $("#chatForm").onsubmit = (e) => { e.preventDefault(); const t = $("#chatText").value.trim(); if (t) send(t); };
@@ -82,6 +84,7 @@ function openChat() {
 function closeChat() {
   document.body.classList.remove("chat-open");
   $("#chat").setAttribute("aria-hidden", "true");
+  $("#girls").focus({ preventScroll: true });
 }
 export function askGirls(text) { openChat(); send(text); }
 
@@ -95,12 +98,6 @@ function md(s) {
 function bubbleHTML(m) {
   if (m.role === "user") return `<div class="msg user">${esc(m.content)}</div>`;
   let out = `<div class="msg bot">${md(m.content)}`;
-  if (m.trace?.length) {
-    const used = [...new Set(m.trace.filter((t) => t.type === "call").map((t) => t.tool))];
-    out += `<details class="trace"><summary>🛠 ${used.length ? "used: " + used.join(", ") : "trace"}${m.trace.some((t) => t.type === "self_check") ? " · self-checked ↺" : ""}</summary><pre>${esc(
-      m.trace.map((t) => (t.type === "call" ? `→ ${t.tool}(${JSON.stringify(t.args)})` : t.type === "result" ? `← ${t.tool}: ${t.content.slice(0, 400)}` : `↺ ${t.content}`)).join("\n\n")
-    )}</pre></details>`;
-  }
   out += "</div>";
   for (const a of m.attachments || []) out += attachmentHTML(a);
   return out;
@@ -123,7 +120,7 @@ function attachmentHTML(a) {
 
 function renderAll() {
   const body = $("#chatBody");
-  const hello = `<div class="msg bot">Hey ${esc(state.user?.full_name?.split(" ")[0] || "you")} 👋 We're the Dozen girls.\nAsk us if the hall is ours this week, when the next performance is, or for an arrangement for 10 or 13 people.</div>`;
+  const hello = `<div class="msg bot">Hey ${esc(state.user?.full_name?.split(" ")[0] || "you")} 👋 We're the Dozen girls.\nAsk us when the next rehearsal is, when the next performance is, or for an arrangement for 10 or 13 people.</div>`;
   body.innerHTML = hello + history.map(bubbleHTML).join("");
   body.onclick = (e) => {
     const k = e.target.dataset?.openFormation;
@@ -156,7 +153,7 @@ async function send(text) {
   headImg.src = IMG("girls-think");
   $("#girls").classList.add("thinking");
   try {
-    const res = await api("/chat", { method: "POST", body: { messages: history.map(({ role, content }) => ({ role, content })) } });
+    const res = await api("/chat", { method: "POST", body: { messages: history.map(({ role, content }) => ({ role, content })), lang: LANG } });
     history.push({ role: "assistant", content: res.answer, trace: res.trace, attachments: res.attachments });
   } catch (e) {
     history.push({ role: "assistant", content: "Oops, we lost connection: " + e.message });

@@ -1,8 +1,9 @@
 """Tools for the Baker's Dozen assistant agent.
 
-Written by us (custom): search_club_docs (RAG over our documents), check_hall_schedule,
+Written by us (custom): search_club_docs (RAG over our documents),
 get_upcoming_events, get_attendance (SQL queries over the club database), suggest_formation
-(formation generator). External API: search_music (Spotify Web API).
+(formation generator), get_rehearsals (weekly rehearsal schedule), get_performances (performances with their
+video, song and formation), get_members (names and roles), get_tasks. External API: search_music (Spotify Web API).
 Every tool catches its own errors and returns a readable error string, so a failing tool
 never crashes the agent; the LLM sees the error and can retry or explain.
 """
@@ -15,6 +16,7 @@ import club
 import formations as fm
 import rag
 import spotify
+from db import db, rows
 
 
 def _err(e: Exception) -> str:
@@ -31,38 +33,6 @@ def search_club_docs(query: str) -> str:
         if not hits:
             return "No matching documents found. Try different keywords."
         return "\n\n".join(f"[{h['doc_id']}] {h['title']}\n{h['text']}" for h in hits)
-    except Exception as e:
-        return _err(e)
-
-
-@tool
-def check_hall_schedule(start_date: str = "", end_date: str = "") -> str:
-    """Check the dance hall bookings. Dates are YYYY-MM-DD. With no dates it returns the
-    current week (Monday-Sunday). Each booking says whether the hall is OURS (Baker's Dozen)
-    or booked by someone else. Use it for questions like 'is the hall ours this week'."""
-    try:
-        if start_date:
-            s = date.fromisoformat(start_date)
-            e = date.fromisoformat(end_date) if end_date else s + timedelta(days=6)
-        else:
-            s, e = club.week_bounds()
-        if e < s:
-            return "ERROR: end_date is before start_date."
-        if (e - s).days > 62:
-            return "ERROR: range too long, ask for at most two months."
-        b = club.hall_bookings(s.isoformat(), e.isoformat())
-        head = f"Hall bookings {s} to {e}:"
-        if not b:
-            return head + " NO bookings recorded in this period (the hall is not booked for us)."
-        lines = [
-            f"- {x['date']} ({date.fromisoformat(x['date']).strftime('%A')}) {x['start_time']}-{x['end_time']}, "
-            f"{x['hall']}: {'OURS' if x['ours'] else 'booked by ' + (x['booked_by'] or 'another group')}"
-            + (f" - {x['note']}" if x['note'] else "")
-            for x in b
-        ]
-        return head + "\n" + "\n".join(lines)
-    except ValueError as e:
-        return f"ERROR: bad date format ({e}). Use YYYY-MM-DD."
     except Exception as e:
         return _err(e)
 
@@ -168,5 +138,77 @@ def get_tasks(member_name: str = "") -> str:
         return _err(e)
 
 
-ALL_TOOLS = [search_club_docs, check_hall_schedule, get_upcoming_events, get_attendance,
-             suggest_formation, search_music, get_tasks]
+@tool
+def get_rehearsals(start_date: str = "", end_date: str = "") -> str:
+    """The rehearsal schedule set by the Vice Head: day, time, place and what we will work on.
+    Dates are YYYY-MM-DD. With no dates it returns the current week (Monday-Sunday). Use it for
+    'when is the next rehearsal', 'where do we rehearse', 'what are we doing at rehearsal'."""
+    try:
+        if start_date:
+            s = date.fromisoformat(start_date)
+            e = date.fromisoformat(end_date) if end_date else s + timedelta(days=6)
+        else:
+            s, e = club.week_bounds()
+        if e < s:
+            return "ERROR: end_date is before start_date."
+        if (e - s).days > 62:
+            return "ERROR: range too long, ask for at most two months."
+        r = club.rehearsals(s.isoformat(), e.isoformat())
+        if not r:
+            return f"No rehearsals are scheduled from {s} to {e}."
+        return f"Rehearsals {s} to {e}:\n" + "\n".join(
+            f"- {x['date']} ({date.fromisoformat(x['date']).strftime('%A')}) {x['start_time']}"
+            f"{'-' + x['end_time'] if x['end_time'] else ''}, {x['location'] or 'Dance hall'}"
+            f"; plan: {x['note'] or 'not written yet'}" for x in r)
+    except ValueError as e:
+        return f"ERROR: bad date format ({e}). Use YYYY-MM-DD."
+    except Exception as e:
+        return _err(e)
+
+
+@tool
+def get_performances(name: str = "") -> str:
+    """Performances of the club (the Performances page): for each one its video, song and
+    formation. With a name (or part of it) only the matching performances. Use it for 'which
+    song / video / formation do we have for X'."""
+    try:
+        with db() as conn:
+            perfs = rows(conn.execute("SELECT id, name, notes FROM performances ORDER BY created_at DESC, id DESC"))
+            if name:
+                perfs = [p for p in perfs if name.lower().strip() in p["name"].lower()]
+            if not perfs:
+                return f"No performance found matching '{name}'." if name else "No performances have been added yet."
+            out = []
+            for p in perfs:
+                v = [r["title"] for r in conn.execute("SELECT title FROM videos WHERE performance_id=?", (p["id"],))]
+                m = [r["title"] for r in conn.execute("SELECT title FROM music_files WHERE performance_id=?", (p["id"],))]
+                f = [r["title"] for r in conn.execute("SELECT title FROM formations WHERE performance_id=?", (p["id"],))]
+                out.append(f"- '{p['name']}': video: {', '.join(v) or 'none'}; song: {', '.join(m) or 'none'}; "
+                           f"formation: {', '.join(f) or 'none'}" + (f"; notes: {p['notes']}" if p["notes"] else ""))
+        return "Performances:\n" + "\n".join(out)
+    except Exception as e:
+        return _err(e)
+
+
+@tool
+def get_members(role: str = "") -> str:
+    """List the club's members with their roles (Head, Vice Head, Coordinator, Dancer). Use it for "who is the Head",
+    "who is the vice head", "who is in the club", "how many members". Optional role filter: head, vice_head,
+    coordinator or member. Never returns usernames or passwords."""
+    try:
+        labels = {"head": "Head", "vice_head": "Vice Head", "coordinator": "Coordinator", "member": "Dancer"}
+        role = (role or "").strip().lower().replace(" ", "_")
+        if role and role not in labels:
+            return f"ERROR: unknown role '{role}'. Use one of: {', '.join(labels)}."
+        people = [m for m in club.members() if not role or m["role"] == role]
+        if not people:
+            return "No members found for that role."
+        order = list(labels)
+        people.sort(key=lambda m: (order.index(m["role"]), m["full_name"]))
+        return f"{len(people)} member(s): " + "; ".join(f"{m['full_name']} ({labels[m['role']]})" for m in people)
+    except Exception as e:
+        return _err(e)
+
+
+ALL_TOOLS = [search_club_docs, get_upcoming_events, get_attendance,
+             suggest_formation, search_music, get_tasks, get_rehearsals, get_performances, get_members]

@@ -18,6 +18,8 @@ ROLE_LABELS = {
     "member": "Member",
 }
 ARRANGERS = {"head", "vice_head"}      # vice head does the arrangements (formations)
+SCHEDULERS = {"head", "vice_head"}     # vice head puts the rehearsal schedule up
+HEADS = {"head"}                       # head adds members and events
 TASK_GIVERS = {"head", "coordinator"}  # coordinator finds TikToks and gives them out as tasks
 
 SCHEMA = """
@@ -62,16 +64,6 @@ CREATE TABLE IF NOT EXISTS events (
     created_by INTEGER REFERENCES users(id),
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
-CREATE TABLE IF NOT EXISTS hall_bookings (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    date TEXT NOT NULL,
-    start_time TEXT NOT NULL,
-    end_time TEXT NOT NULL,
-    hall TEXT NOT NULL DEFAULT 'Dance hall',
-    ours INTEGER NOT NULL DEFAULT 1,
-    booked_by TEXT DEFAULT 'Baker''s Dozen',
-    note TEXT
-);
 CREATE TABLE IF NOT EXISTS formations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -79,6 +71,22 @@ CREATE TABLE IF NOT EXISTS formations (
     data TEXT NOT NULL,
     updated_by INTEGER REFERENCES users(id),
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS performances (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    notes TEXT,
+    created_by INTEGER REFERENCES users(id),
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS formation_files (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    performance_id INTEGER REFERENCES performances(id) ON DELETE SET NULL,
+    file TEXT NOT NULL,
+    size INTEGER,
+    uploaded_by INTEGER REFERENCES users(id),
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS styles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -193,6 +201,20 @@ def init_db() -> None:
         cols = {r[1] for r in conn.execute("PRAGMA table_info(users)")}
         if "photo" not in cols:
             conn.execute("ALTER TABLE users ADD COLUMN photo TEXT")
+        # videos can be a YouTube link instead of an uploaded file
+        if "source" not in {r[1] for r in conn.execute("PRAGMA table_info(videos)")}:
+            conn.execute("ALTER TABLE videos ADD COLUMN source TEXT NOT NULL DEFAULT 'file'")
+        # performances group a video, a song and a formation under one name
+        for table in ("music_files", "videos", "formations"):
+            tcols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+            if "performance_id" not in tcols:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN performance_id INTEGER REFERENCES performances(id) ON DELETE SET NULL")
+                # items that were tied to a gig become part of a performance with the gig's name
+                for (eid, name) in conn.execute(
+                        f"SELECT DISTINCT e.id, e.performance FROM {table} t JOIN events e ON e.id = t.event_id").fetchall():
+                    pid = conn.execute("SELECT id FROM performances WHERE name = ?", (name,)).fetchone()
+                    pid = pid[0] if pid else conn.execute("INSERT INTO performances (name) VALUES (?)", (name,)).lastrowid
+                    conn.execute(f"UPDATE {table} SET performance_id = ? WHERE event_id = ?", (pid, eid))
         if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
             seed(conn)
 

@@ -1,0 +1,54 @@
+source,item,group,why
+retrieval@3 (hybrid),Can a regular member add a guest performance event on the website?,Retrieval miss @3: question wording differs from the document,"gold document missing from top 3 (gold=club_roles_government got=['guest_checklist', 'website_)"
+retrieval@3 (hybrid),Who sets the weekly rehearsal schedule on the website?,Retrieval miss @3: question wording differs from the document,"gold document missing from top 3 (gold=club_roles_government got=['rehearsal_planning', 'websi)"
+retrieval@3 (hybrid),Where can I find the video and the song of one performance?,Retrieval miss @3: question wording differs from the document,"gold document missing from top 3 (gold=website_guide got=['formations_editor_guide', 'filming')"
+rag answer (llm_only),Why is the club called Baker's Dozen?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),Who is in the club government?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),Can a regular member add a guest performance event on the website?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (embed),Can a regular member add a guest performance event on the website?,RAG: right document not retrieved -> 'I don't know' or off-topic,answered 'I don't know' (graded 0)
+rag answer (llm_only),Do excused absences lower my attendance rate?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),How is the attendance rate calculated?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),Which side is stage left when I look from the audience?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),What is the strongest position on a proscenium stage?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),What formations work well for 13 dancers?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (bm25),What formations work well for 13 dancers?,"RAG: right document, answer incomplete or adds unsupported detail",graded 0.5
+rag answer (llm_only),Give me a formation sequence for 10 dancers,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),What is a staggered window formation?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),How long should a transition between formations be?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),How many counts are in one eight and how many bars is it?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),What is the difference between a canon and a ripple?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),What is krump and where does it come from?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),What tempo is typical for house music?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),Who created locking?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),What music fits a savage hard-hitting intro?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (embed),What music fits a savage hard-hitting intro?,"RAG: retrieved a nearby document, answer partly off",graded 0.5
+rag answer (llm_only),What is waacking known for?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),What should a performance mix length be for a guest performance?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),What should we confirm with organizers before a guest performance?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),What is a tech rider?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),How early should we arrive on performance day?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),How do I take a photo strip with the club logo?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (bm25),How do I take a photo strip with the club logo?,"RAG: right document, answer incomplete or adds unsupported detail",graded 0.5
+rag answer (llm_only),How do I see how dancers travel between formations?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),What outfits should the club wear for performances?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),What is an X formation and how many dancers per arm for 13?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),How should a two-hour rehearsal be structured?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (bm25),Why do we use spike marks?,"RAG: right document, answer incomplete or adds unsupported detail",graded 0.5
+rag answer (embed),Why do we use spike marks?,RAG: right document not retrieved -> 'I don't know' or off-topic,answered 'I don't know' (graded 0)
+rag answer (llm_only),What tempo range is good for grooves and hard hits?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),What should I do if I feel dizzy at rehearsal?,"LLM alone: generic answer, right idea but details off",graded 0.5
+rag answer (llm_only),Who sets the weekly rehearsal schedule on the website?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (embed),Who sets the weekly rehearsal schedule on the website?,"RAG: retrieved a nearby document, answer partly off",graded 0.5
+rag answer (llm_only),Where can I find the video and the song of one performance?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (embed),Where can I find the video and the song of one performance?,RAG: right document not retrieved -> 'I don't know' or off-topic,answered 'I don't know' (graded 0)
+rag answer (llm_only),When and how was the club founded?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+rag answer (llm_only),Who were the first members of Baker's Dozen?,LLM alone: does not know the club's facts (guesses or invents),graded 0.0
+agent (full),What is Asel's attendance rate and why is it so low with only one absence?,Agent: misreads correct tool output,Tool said 50% and excused are not counted; the answer claims excused absences 'count against' her
+agent (full),Suggest two different formations for 10 dancers and explain when to use each.,Auto-check too strict (answer fine),Two valid formations with use cases; check wanted search_club_docs to be called
+agent (full),"How many people perform at the Nauryz show, and what are we rehearsing for it this week?",Agent: wrong tool / gives up early,"Looked in get_performances only, found nothing and never called get_upcoming_events (13 performers)"
+agent (full),"Who is NOT performing at the Phonk Intro, and what are their attendance rates?",Self-check false alarm overrides a correct answer,First answer correct; critic wrongly objected; agent agreed ('You're right!') and dropped 2 of 3 people
+agent (full),"What should we confirm with the Nauryz organizers before the show, and when should we arrive?",Agent: answer incomplete (docs not searched),Gave 16:00 arrival from the event but a generic checklist without music file; search_club_docs not called
+agent (full),Make a formation for 0 dancers.,Auto-check too strict (answer fine),Sensible refusal without calling the tool; the tool-error path was therefore not exercised
+agent (full),"When is the next rehearsal, and which performance is it preparing for?",Auto-check too strict (answer fine),Correct time and performance; check wanted get_upcoming_events as well
+agent (full),Who is in the club government and what can only they do on the website?,Agent: answer incomplete (docs not searched),Listed the three people but said permissions 'aren't detailed'; never called search_club_docs (8 LLM calls)
+agent (full),Give me a short warm-up plan for tonight's rehearsal and tell me what time it starts.,Auto-check too strict (answer fine),Starts at 18:00 and a valid warm-up; durations written 5-7 min instead of '10-15'

@@ -40,16 +40,6 @@ with db() as conn:
     for i, (u, n, r, c) in enumerate(MEMBERS, start=1):
         conn.execute("INSERT INTO users (id, username, password_hash, full_name, role, color) VALUES (?,?,?,?,?,?)",
                      (i, u, hash_password("eval123"), n, r, c))
-    hall = [
-        ("2027-03-08", "18:00", "20:00", 1, "Baker's Dozen", None),
-        ("2027-03-10", "18:00", "20:00", 1, "Baker's Dozen", None),
-        ("2027-03-11", "16:00", "18:00", 0, "Volleyball club", None),
-        ("2027-03-13", "12:00", "15:00", 1, "Baker's Dozen", "Run-through before Nauryz show"),
-        ("2027-03-15", "18:00", "20:00", 0, "Debate club", None),
-        ("2027-03-17", "18:00", "20:00", 1, "Baker's Dozen", None),
-    ]
-    conn.executemany("INSERT INTO hall_bookings (date, start_time, end_time, hall, ours, booked_by, note) "
-                     "VALUES (?,?,?,'Dance hall',?,?,?)", [(d, s, e, o, b, n) for d, s, e, o, b, n in hall])
     events = [
         ("Nauryz Savage Set", "SDU Nauryz Festival", "SDU Main Hall", "2027-03-21T17:00", "Arrive 16:00, black + red", list(range(1, 14))),
         ("Phonk Intro", "IT Faculty Night", "SDU Block F Auditorium", "2027-04-02T19:00", None, [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]),
@@ -63,6 +53,11 @@ with db() as conn:
         conn.execute("INSERT INTO rehearsals (date, start_time, end_time, location) VALUES (?, '18:00', '20:00', 'Dance hall')", (d,))
     conn.execute("INSERT INTO rehearsals (date, start_time, end_time, location, note) VALUES "
                  "('2027-03-10', '18:00', '20:00', 'Dance hall', 'Formations for Nauryz')")
+    # upcoming rehearsals set by the Vice Head (used by the agent tasks about the schedule)
+    conn.execute("INSERT INTO rehearsals (date, start_time, end_time, location, note) VALUES "
+                 "('2027-03-12', '17:00', '19:00', 'SDU Block F, room 204', 'Run-through of the Nauryz set')")
+    conn.execute("INSERT INTO rehearsals (date, start_time, end_time, location, note) VALUES "
+                 "('2027-03-17', '18:00', '20:00', 'Dance hall', 'Clean the phonk intro')")
     # deterministic attendance: member i misses rehearsal r when (i + r) % 6 == 0; Inkar (13) always absent
     for r in range(1, 6):
         for i in range(1, 14):

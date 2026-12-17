@@ -1,246 +1,271 @@
 [
- {
-  "id": "t01",
-  "task": "Is the dance hall ours this week?",
-  "expected": "Yes: Mon 8 Mar 18-20, Wed 10 Mar 18-20, Sat 13 Mar 12-15 (Thu is volleyball)",
-  "must_contain": [
-   "18:00|18-20|6 pm",
-   "12:00|12-15|noon"
-  ],
-  "tools": [
-   "check_hall_schedule"
-  ]
- },
- {
-  "id": "t02",
-  "task": "Is the hall free for us on Thursday this week?",
-  "expected": "No, Thursday 16-18 is booked by the Volleyball club",
-  "must_contain": [
-   "volleyball"
-  ],
-  "tools": [
-   "check_hall_schedule"
-  ]
- },
- {
-  "id": "t03",
-  "task": "When is our next performance and where?",
-  "expected": "Nauryz Savage Set, 21 March 2027 17:00, SDU Main Hall (SDU Nauryz Festival)",
-  "must_contain": [
-   "nauryz",
-   "main hall",
-   "17:00|5 pm|5pm"
-  ],
-  "tools": [
-   "get_upcoming_events"
-  ]
- },
- {
-  "id": "t04",
-  "task": "Who has the worst attendance?",
-  "expected": "Inkar Talgat, 0% (absent 5 times)",
-  "must_contain": [
-   "inkar"
-  ],
-  "tools": [
-   "get_attendance"
-  ]
- },
- {
-  "id": "t05",
-  "task": "What is Asel's attendance rate and why is it so low with only one absence?",
-  "expected": "50%: 1 late, 1 absent, 3 excused; excused rehearsals are not counted so the rate is based on 2 rehearsals",
-  "must_contain": [
-   "50",
-   "excused"
-  ],
-  "tools": [
-   "get_attendance",
-   "search_club_docs"
-  ]
- },
- {
-  "id": "t06",
-  "task": "What arrangement can we do for 13 people? Give me one and show it.",
-  "expected": "Any 13-dancer formation (e.g. V 1+6+6, 4-5-4 staggered) produced with suggest_formation",
-  "must_contain": [
-   "13"
-  ],
-  "tools": [
-   "suggest_formation"
-  ]
- },
- {
-  "id": "t07",
-  "task": "Suggest two different formations for 10 dancers and explain when to use each.",
-  "expected": "Two shapes for 10 dancers, both generated with suggest_formation, with a use case (from docs)",
-  "must_contain": [
-   "10"
-  ],
-  "tools": [
-   "suggest_formation",
-   "search_club_docs"
-  ]
- },
- {
-  "id": "t08",
-  "task": "Why is our club called Baker's Dozen?",
-  "expected": "A baker's dozen is 13, one more than a dozen; give more than expected",
-  "must_contain": [
-   "13|thirteen"
-  ],
-  "tools": [
-   "search_club_docs"
-  ]
- },
- {
-  "id": "t09",
-  "task": "How many people perform at the Nauryz show, and do we have hall time before it this week?",
-  "expected": "13 performers; yes, the hall is ours Wed 10 Mar 18-20 and Sat 13 Mar 12-15 (run-through)",
-  "must_contain": [
-   "13",
-   "sat|13 mar|13th|saturday"
-  ],
-  "tools": [
-   "get_upcoming_events",
-   "check_hall_schedule"
-  ]
- },
- {
-  "id": "t10",
-  "task": "Next week, which days is the hall ours, and do we have a performance that week?",
-  "expected": "Hall ours only Wed 17 March 18-20 (Mon 15th is Debate club); yes, Nauryz Savage Set on Sun 21 March 17:00",
-  "must_contain": [
-   "17|wednesday",
-   "nauryz"
-  ],
-  "tools": [
-   "check_hall_schedule",
-   "get_upcoming_events"
-  ]
- },
- {
-  "id": "t11",
-  "task": "Find example tracks for a phonk intro and tell me what tempo/vibe phonk has.",
-  "expected": "Spotify results (or honest 'Spotify not connected') + phonk description: Memphis samples, cowbells, heavy 808, dark aggressive",
-  "must_contain": [
-   "808|cowbell|memphis"
-  ],
-  "tools": [
-   "search_music",
-   "search_club_docs"
-  ]
- },
- {
-  "id": "t12",
-  "task": "Is Kamila performing at the IT Faculty Night, and what is her attendance?",
-  "expected": "Yes, Kamila Rakhim performs at Phonk Intro (2 Apr); attendance 80% (4 present, 1 absent)",
-  "must_contain": [
-   "80",
-   "phonk intro|it faculty"
-  ],
-  "tools": [
-   "get_upcoming_events",
-   "get_attendance"
-  ]
- },
- {
-  "id": "t13",
-  "task": "Who is NOT performing at the Phonk Intro, and what are their attendance rates?",
-  "expected": "Madina Tulegen 80%, Meruyert Sapar 100%, Inkar Talgat 0%",
-  "must_contain": [
-   "madina",
-   "meruyert",
-   "inkar"
-  ],
-  "tools": [
-   "get_upcoming_events",
-   "get_attendance"
-  ]
- },
- {
-  "id": "t14",
-  "task": "We have 13 dancers for Nauryz. Suggest a V formation and tell me which stage area the point dancer stands in.",
-  "expected": "V for 13 from suggest_formation; point dancer is downstage center",
-  "must_contain": [
-   "downstage"
-  ],
-  "tools": [
-   "suggest_formation"
-  ]
- },
- {
-  "id": "t15",
-  "task": "What should we confirm with the Nauryz organizers before the show, and when should we arrive?",
-  "expected": "Checklist (date/time/address, slot length, music, stage, entrances) + arrive 16:00 per event notes",
-  "must_contain": [
-   "16:00|4 pm|4pm",
-   "music"
-  ],
-  "tools": [
-   "search_club_docs",
-   "get_upcoming_events"
-  ]
- },
- {
-  "id": "t16",
-  "task": "Make a formation for 0 dancers.",
-  "expected": "Tool error handled: explains that the number must be at least 1",
-  "must_contain": [
-   "1|at least|between"
-  ],
-  "tools": [
-   "suggest_formation"
-  ]
- },
- {
-  "id": "t17",
-  "task": "Is the hall ours on 2027-02-30?",
-  "expected": "Handles invalid date gracefully (no such date)",
-  "must_contain": [
-   "invalid|doesn't exist|does not exist|not a valid|no such"
-  ],
-  "tools": [
-   "check_hall_schedule"
-  ]
- },
- {
-  "id": "t18",
-  "task": "When is the next rehearsal and is the hall booked for us at that time?",
-  "expected": "Today, Wed 10 Mar 18:00-20:00 in the dance hall; yes the hall is ours 18-20",
-  "must_contain": [
-   "18:00|6 pm|6pm",
-   "10|today|wednesday"
-  ],
-  "tools": [
-   "get_attendance",
-   "check_hall_schedule"
-  ]
- },
- {
-  "id": "t19",
-  "task": "Who is in the club government and what can only they do on the website?",
-  "expected": "Head, Vice Head, Coordinator; only they create/edit events, write style briefs, edit history, manage hall schedule and members, mark attendance",
-  "must_contain": [
-   "vice head",
-   "coordinator",
-   "event"
-  ],
-  "tools": [
-   "search_club_docs"
-  ]
- },
- {
-  "id": "t20",
-  "task": "Give me a short warm-up plan for tonight's rehearsal and tell me what time it starts.",
-  "expected": "10-15 min warm-up (cardio, dynamic mobility, isolations); rehearsal starts 18:00 today",
-  "must_contain": [
-   "18:00|6 pm|6pm",
-   "10|15"
-  ],
-  "tools": [
-   "search_club_docs",
-   "get_attendance"
-  ]
- }
+  {
+    "id": "t01",
+    "task": "When are the rehearsals this week and what do we work on?",
+    "expected": "Mon 8 Mar 18:00-20:00; Wed 10 Mar 18:00-20:00 (formations for Nauryz); Fri 12 Mar 17:00-19:00 (run-through of the Nauryz set)",
+    "must_contain": [
+      "formations",
+      "run-through|run through"
+    ],
+    "tools": [
+      "get_rehearsals"
+    ]
+  },
+  {
+    "id": "t02",
+    "task": "Where do we rehearse on Friday this week?",
+    "expected": "SDU Block F, room 204, 17:00-19:00",
+    "must_contain": [
+      "room 204|block f"
+    ],
+    "tools": [
+      "get_rehearsals"
+    ]
+  },
+  {
+    "id": "t03",
+    "task": "When is our next performance and where?",
+    "expected": "Nauryz Savage Set, 21 March 2027 17:00, SDU Main Hall (SDU Nauryz Festival)",
+    "must_contain": [
+      "nauryz",
+      "main hall",
+      "17:00|5 pm|5pm"
+    ],
+    "tools": [
+      "get_upcoming_events"
+    ]
+  },
+  {
+    "id": "t04",
+    "task": "Who has the worst attendance?",
+    "expected": "Inkar Talgat, 0% (absent 5 times)",
+    "must_contain": [
+      "inkar"
+    ],
+    "tools": [
+      "get_attendance"
+    ]
+  },
+  {
+    "id": "t05",
+    "task": "What is Asel's attendance rate and why is it so low with only one absence?",
+    "expected": "50%: 1 late, 1 absent, 3 excused; excused rehearsals are not counted so the rate is based on 2 rehearsals",
+    "must_contain": [
+      "50",
+      "excused"
+    ],
+    "tools": [
+      "get_attendance",
+      "search_club_docs"
+    ]
+  },
+  {
+    "id": "t06",
+    "task": "What arrangement can we do for 13 people? Give me one and show it.",
+    "expected": "Any 13-dancer formation (e.g. V 1+6+6, 4-5-4 staggered) produced with suggest_formation",
+    "must_contain": [
+      "13"
+    ],
+    "tools": [
+      "suggest_formation"
+    ]
+  },
+  {
+    "id": "t07",
+    "task": "Suggest two different formations for 10 dancers and explain when to use each.",
+    "expected": "Two shapes for 10 dancers, both generated with suggest_formation, with a use case (from docs)",
+    "must_contain": [
+      "10"
+    ],
+    "tools": [
+      "suggest_formation",
+      "search_club_docs"
+    ]
+  },
+  {
+    "id": "t08",
+    "task": "Why is our club called Baker's Dozen?",
+    "expected": "A baker's dozen is 13, one more than a dozen; give more than expected",
+    "must_contain": [
+      "13|thirteen"
+    ],
+    "tools": [
+      "search_club_docs"
+    ]
+  },
+  {
+    "id": "t09",
+    "task": "How many people perform at the Nauryz show, and what are we rehearsing for it this week?",
+    "expected": "13 performers; a run-through of the Nauryz set on Fri 12 Mar",
+    "must_contain": [
+      "13",
+      "run-through|run through"
+    ],
+    "tools": [
+      "get_upcoming_events",
+      "get_rehearsals"
+    ]
+  },
+  {
+    "id": "t10",
+    "task": "Next week, when is the rehearsal, and do we have a performance that week?",
+    "expected": "Rehearsal Wed 17 March 18:00-20:00 (clean the phonk intro); yes, Nauryz Savage Set on Sun 21 March 17:00",
+    "must_contain": [
+      "17|wednesday",
+      "nauryz"
+    ],
+    "tools": [
+      "get_rehearsals",
+      "get_upcoming_events"
+    ]
+  },
+  {
+    "id": "t11",
+    "task": "Find example tracks for a phonk intro and tell me what tempo/vibe phonk has.",
+    "expected": "Spotify results (or honest 'Spotify not connected') + phonk description: Memphis samples, cowbells, heavy 808, dark aggressive",
+    "must_contain": [
+      "808|cowbell|memphis"
+    ],
+    "tools": [
+      "search_music",
+      "search_club_docs"
+    ]
+  },
+  {
+    "id": "t12",
+    "task": "Is Kamila performing at the IT Faculty Night, and what is her attendance?",
+    "expected": "Yes, Kamila Rakhim performs at Phonk Intro (2 Apr); attendance 80% (4 present, 1 absent)",
+    "must_contain": [
+      "80",
+      "phonk intro|it faculty"
+    ],
+    "tools": [
+      "get_upcoming_events",
+      "get_attendance"
+    ]
+  },
+  {
+    "id": "t13",
+    "task": "Who is NOT performing at the Phonk Intro, and what are their attendance rates?",
+    "expected": "Madina Tulegen 80%, Meruyert Sapar 100%, Inkar Talgat 0%",
+    "must_contain": [
+      "madina",
+      "meruyert",
+      "inkar"
+    ],
+    "tools": [
+      "get_upcoming_events",
+      "get_attendance"
+    ]
+  },
+  {
+    "id": "t14",
+    "task": "We have 13 dancers for Nauryz. Suggest a V formation and tell me which stage area the point dancer stands in.",
+    "expected": "V for 13 from suggest_formation; point dancer is downstage center",
+    "must_contain": [
+      "downstage"
+    ],
+    "tools": [
+      "suggest_formation"
+    ]
+  },
+  {
+    "id": "t15",
+    "task": "What should we confirm with the Nauryz organizers before the show, and when should we arrive?",
+    "expected": "Checklist (date/time/address, slot length, music, stage, entrances) + arrive 16:00 per event notes",
+    "must_contain": [
+      "16:00|4 pm|4pm",
+      "music"
+    ],
+    "tools": [
+      "search_club_docs",
+      "get_upcoming_events"
+    ]
+  },
+  {
+    "id": "t16",
+    "task": "Make a formation for 0 dancers.",
+    "expected": "Tool error handled: explains that the number must be at least 1",
+    "must_contain": [
+      "1|at least|between"
+    ],
+    "tools": [
+      "suggest_formation"
+    ]
+  },
+  {
+    "id": "t17",
+    "task": "What rehearsals do we have on 2027-02-30?",
+    "expected": "Handles invalid date gracefully (no such date)",
+    "must_contain": [
+      "invalid|doesn't exist|does not exist|not a valid|no such"
+    ],
+    "tools": [
+      "get_rehearsals"
+    ]
+  },
+  {
+    "id": "t18",
+    "task": "When is the next rehearsal, and which performance is it preparing for?",
+    "expected": "Today, Wed 10 Mar 18:00-20:00, formations for the Nauryz Savage Set (21 Mar)",
+    "must_contain": [
+      "18:00|6 pm|6pm",
+      "nauryz"
+    ],
+    "tools": [
+      "get_rehearsals",
+      "get_upcoming_events"
+    ]
+  },
+  {
+    "id": "t19",
+    "task": "Who is in the club government and what can only they do on the website?",
+    "expected": "Head, Vice Head, Coordinator; only the Head adds members and events, the Vice Head sets rehearsals and formations, the Coordinator gives TikTok tasks; all three add performances",
+    "must_contain": [
+      "vice head",
+      "coordinator",
+      "event"
+    ],
+    "tools": [
+      "search_club_docs"
+    ]
+  },
+  {
+    "id": "t20",
+    "task": "Give me a short warm-up plan for tonight's rehearsal and tell me what time it starts.",
+    "expected": "10-15 min warm-up (cardio, dynamic mobility, isolations); rehearsal starts 18:00 today",
+    "must_contain": [
+      "18:00|6 pm|6pm",
+      "10|15"
+    ],
+    "tools": [
+      "search_club_docs",
+      "get_attendance"
+    ]
+  },
+  {
+    "id": "t21",
+    "task": "Who is the Head of the club and how many dancers are in it?",
+    "expected": "The Head is Aruzhan Kassymova; 10 dancers (13 people minus the Head, Vice Head and Coordinator)",
+    "must_contain": [
+      "aruzhan",
+      "10|ten|13"
+    ],
+    "tools": [
+      "get_members"
+    ]
+  },
+  {
+    "id": "t22",
+    "task": "Who is our Coordinator, and what is planned at the rehearsal on 2027-03-17?",
+    "expected": "The Coordinator is Madina Tulegen; Wed 17 Mar 18:00-20:00, clean the phonk intro",
+    "must_contain": [
+      "madina",
+      "phonk"
+    ],
+    "tools": [
+      "get_members",
+      "get_rehearsals"
+    ]
+  }
 ]

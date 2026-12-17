@@ -6,16 +6,38 @@ import { miniStage } from "../stage-mini.js";
 const W = 160, H = 100; // svg units; x% * 1.6, y% * 1
 const SHAPES = { lines: "Lines", staggered: "Staggered window", v: "V", inverted_v: "Inverted V", pyramid: "Pyramid", diagonal: "Diagonal",
   circle: "Circle", arc: "Arc", block: "Block", two_groups: "Two groups" };
+// Minimal PDF writer: every page is one JPEG on an A4 landscape sheet.
+function buildPdf(pages) {
+  const PW = 842, PH = 595, enc = new TextEncoder(), parts = [], offsets = [];
+  let len = 0;
+  const push = (d) => { const u = typeof d === "string" ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const obj = (n, fn) => { offsets[n] = len; push(`${n} 0 obj\n`); fn(); push("\nendobj\n"); };
+  push("%PDF-1.4\n");
+  obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2, () => push(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}] >>`));
+  pages.forEach((p, i) => {
+    const pg = 3 + i * 3, k = Math.min(PW / p.w, PH / p.h), iw = (p.w * k).toFixed(2), ih = (p.h * k).toFixed(2);
+    const content = `0 0 0 rg 0 0 ${PW} ${PH} re f q ${iw} 0 0 ${ih} ${((PW - iw) / 2).toFixed(2)} ${((PH - ih) / 2).toFixed(2)} cm /Im0 Do Q`;
+    obj(pg, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${pg + 2} 0 R >> >> /Contents ${pg + 1} 0 R >>`));
+    obj(pg + 1, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+    obj(pg + 2, () => { push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`); push(p.bytes); push("\nendstream"); });
+  });
+  const n = 3 + pages.length * 3, xref = len;
+  push(`xref\n0 ${n}\n0000000000 65535 f \n` + offsets.slice(1, n).map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join(""));
+  push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+
 const uid = () => Math.random().toString(36).slice(2, 9);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 function blank() {
-  return { title: "New arrangement", event_id: null, data: { dancers: [], scenes: [{ id: uid(), name: "Opening", counts: 8, pos: {} }] } };
+  return { title: "New arrangement", event_id: null, performance_id: null, data: { dancers: [], scenes: [{ id: uid(), name: "Opening", counts: 8, pos: {} }] } };
 }
 
 export default async function formations(view) {
-  let members = [], eventsList = [], saved = [];
+  let members = [], perfs = [], saved = [];
   let doc = blank(), docId = null, sceneIdx = 0, selected = null, dirty = false;
   let opts = { snap: true, paths: true, names: true };
   let playing = null;
@@ -24,15 +46,16 @@ export default async function formations(view) {
   view.innerHTML = `
   <div class="page-head">
     <div><div class="kicker">choreo board</div><h1 class="page-title">Forma<span class="red">tions</span></h1>
+    <p class="small" style="margin:6px 0 0"><a href="#/performances" class="yellow">← Back to performances</a></p>
     <p class="sub">${edit ? "Drag the dancers around the stage, make a new formation for every part of the song, then press play to watch the transitions." : "The arrangements from the Vice Head. Pick one and press play to see where you stand."}</p></div>
   </div>
   <div class="fm-wrap ${edit ? "" : "view-only"}">
     <aside class="fm-panel">
       <h4>Arrangement</h4>
       <label class="f"><span>Title</span><input id="fTitle"></label>
-      <label class="f"><span>For performance</span><select id="fEvent"><option value="">— none —</option></select></label>
+      <label class="f"><span>Performance</span><select id="fEvent"><option value="">— none —</option></select></label>
       <div class="actions" style="margin-bottom:16px"><button class="btn btn-sm btn-red" id="fSave" data-edit>Save</button><button class="btn btn-sm btn-ghost" id="fNew" data-edit>New</button>
-      <button class="btn btn-sm btn-ghost" id="fPng" title="Download PNG">PNG</button><button class="btn btn-sm btn-ghost" id="fDel" data-edit>Delete</button></div>
+      <button class="btn btn-sm btn-ghost" id="fPng" title="Download this formation as a PNG picture">PNG</button><button class="btn btn-sm btn-y" id="fPdf" title="Download all formations of this arrangement as a PDF">⬇ PDF</button><button class="btn btn-sm btn-ghost" id="fDel" data-edit>Delete</button></div>
       ${edit ? "" : `<div class="note" style="margin-bottom:14px">Only the Vice Head (and the Head) can change arrangements.</div>`}
       <h4>Saved</h4><div class="saved-list" id="fSaved"></div>
     </aside>
@@ -282,16 +305,16 @@ export default async function formations(view) {
     if (edit && dirty && !confirm("Discard unsaved changes?")) return;
     stop();
     const f = await api(`/formations/${id}`);
-    doc = { title: f.title, event_id: f.event_id, data: f.data };
+    doc = { title: f.title, event_id: f.event_id, performance_id: f.performance_id, data: f.data };
     if (!doc.data.scenes?.length) doc.data.scenes = blank().data.scenes;
     doc.data.dancers ||= [];
     docId = id; sceneIdx = 0; selected = null; dirty = false;
     syncMeta(); renderAll(); loadSaved(); $("#fSave").textContent = "Save";
   }
-  function syncMeta() { $("#fTitle").value = doc.title; $("#fEvent").value = doc.event_id || ""; }
+  function syncMeta() { $("#fTitle").value = doc.title; $("#fEvent").value = doc.performance_id || ""; }
   async function save() {
     doc.title = $("#fTitle").value.trim() || "Untitled";
-    doc.event_id = $("#fEvent").value ? +$("#fEvent").value : null;
+    doc.performance_id = $("#fEvent").value ? +$("#fEvent").value : null;
     if (docId) await guard(() => api(`/formations/${docId}`, { method: "PUT", body: doc }), "Saved ✔");
     else { const r = await guard(() => api("/formations", { method: "POST", body: doc }), "Saved ✔"); docId = r.id; }
     dirty = false; $("#fSave").textContent = "Save"; loadSaved();
@@ -302,27 +325,45 @@ export default async function formations(view) {
     const b = await (await fetch(url)).blob();
     return new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
   }
-  async function exportPng() {
+  // Draws the current formation (stage + title + logo) on a canvas.
+  async function sceneCanvas() {
     const clone = stage.cloneNode(true);
     for (const im of clone.querySelectorAll("image")) {
       try { im.setAttribute("href", await toDataUrl(im.getAttribute("href"))); } catch { /* skip */ }
     }
     clone.setAttribute("width", 1600); clone.setAttribute("height", 1080);
     const xml = new XMLSerializer().serializeToString(clone);
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas"); c.width = 1600; c.height = 1180;
-      const x = c.getContext("2d");
-      x.fillStyle = "#070707"; x.fillRect(0, 0, c.width, c.height);
-      x.drawImage(img, 0, 0, 1600, 1080);
-      x.fillStyle = "#fff"; x.font = "800 54px 'Barlow Condensed', sans-serif"; x.fillText(`${doc.title} — ${scene().name}`.toUpperCase(), 30, 1150);
-      const logo = new Image();
-      logo.onload = () => { x.drawImage(logo, 1600 - 110, 1080, 96, 96); dl(); };
-      logo.onerror = dl;
-      logo.src = "/assets/logo.png";
-      function dl() { const a = document.createElement("a"); a.download = `${doc.title}-${sceneIdx + 1}.png`.replace(/[^\w.-]+/g, "_"); a.href = c.toDataURL("image/png"); a.click(); }
-    };
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+    const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+    const img = await load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml));
+    const c = document.createElement("canvas"); c.width = 1600; c.height = 1180;
+    const x = c.getContext("2d");
+    x.fillStyle = "#070707"; x.fillRect(0, 0, c.width, c.height);
+    if (img) x.drawImage(img, 0, 0, 1600, 1080);
+    x.fillStyle = "#fff"; x.font = "800 54px 'Barlow Condensed', 'Oswald', sans-serif"; x.fillText(`${doc.title} — ${scene().name}`.toUpperCase(), 30, 1150);
+    const logo = await load("/assets/logo.png");
+    if (logo) x.drawImage(logo, 1600 - 110, 1080, 96, 96);
+    return c;
+  }
+  const saveBlob = (blob, name) => { const a = document.createElement("a"); a.download = name.replace(/[^\w.-]+/g, "_"); a.href = URL.createObjectURL(blob); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  async function exportPng() {
+    const c = await sceneCanvas();
+    c.toBlob((b) => saveBlob(b, `${doc.title}-${sceneIdx + 1}.png`), "image/png");
+  }
+  // PDF with one page for every formation of the arrangement (no library: one JPEG per A4 landscape page)
+  async function exportPdf() {
+    if (!doc.data.scenes.length) return toast("Nothing to export yet", true);
+    stop();
+    const keep = sceneIdx, pages = [];
+    $("#fPdf").disabled = true; toast("Making the PDF…");
+    try {
+      for (let i = 0; i < doc.data.scenes.length; i++) {
+        sceneIdx = i; render();
+        const c = await sceneCanvas();
+        const bin = atob(c.toDataURL("image/jpeg", 0.9).split(",")[1]);
+        pages.push({ w: c.width, h: c.height, bytes: Uint8Array.from(bin, (ch) => ch.charCodeAt(0)) });
+      }
+    } finally { sceneIdx = keep; renderAll(); $("#fPdf").disabled = false; }
+    saveBlob(buildPdf(pages), `${doc.title}.pdf`);
   }
 
   // ---------- import from the AI girls ----------
@@ -395,13 +436,20 @@ export default async function formations(view) {
     doc = blank(); docId = null; sceneIdx = 0; dirty = false; syncMeta(); renderAll(); loadSaved();
   };
   $("#fPng").onclick = exportPng;
+  $("#fPdf").onclick = exportPdf;
 
   if (!edit) { $$("[data-edit]", view).forEach((el) => (el.style.display = "none")); $("#fTitle").readOnly = true; $("#fEvent").disabled = true; }
-  [members, eventsList] = await Promise.all([api("/members"), api("/events")]);
-  $("#fEvent").insertAdjacentHTML("beforeend", eventsList.map((e) => `<option value="${e.id}">${esc(e.performance)} · ${fmtDay(e.starts_at)}</option>`).join(""));
+  let perfData;
+  [members, perfData] = await Promise.all([api("/members"), api("/performances")]);
+  perfs = perfData.performances;
+  $("#fEvent").insertAdjacentHTML("beforeend", perfs.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join(""));
   await loadSaved();
-  if (!importFromChat()) {
-    if (!edit && saved[0]) await open(saved[0].id);
+  // arriving from the Performances page: ?id=<formation> opens it, ?perf=<performance> starts a new one for it
+  const q = new URLSearchParams(location.hash.split("?")[1] || "");
+  if (q.get("id") && saved.some((f) => f.id === +q.get("id"))) await open(+q.get("id"));
+  else if (!importFromChat()) {
+    if (q.get("perf") && edit) { doc.performance_id = +q.get("perf"); const p = perfs.find((x) => x.id === doc.performance_id); if (p) doc.title = p.name; syncMeta(); renderAll(); }
+    else if (!edit && saved[0]) await open(saved[0].id);
     else { syncMeta(); renderAll(); }
   }
 

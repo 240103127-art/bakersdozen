@@ -1,0 +1,15 @@
+## 7. Conclusions
+
+*All numbers come from one run on the frozen test set (39 questions, 22 tasks); nothing was tuned on it afterwards. RAG correctness and the manual agent verdicts were judged by Claude (an AI assistant) against the reference answers, and should be spot-checked by the team.*
+
+**Retrieval (hit@3, 39 questions).** TF-IDF and BM25 are best and tied: 0.974 (38/39). Hybrid (BM25 + embeddings) 0.923, embeddings alone 0.846. So the dense multilingual model did **not** beat keyword search here (Δ = −0.128 vs BM25). Our questions share many words with the 60 short documents, which favours lexical matching; embeddings were also far slower (about 75 s for the 39 queries including model loading, vs under 1 s for BM25). We cannot claim embeddings are worse in general — only that they did not help on this collection.
+
+**RAG vs LLM alone (correctness checked by hand, 39 questions).** LLM alone 14.5/39 = 0.37; RAG with BM25 37.5/39 = 0.96; RAG with embeddings 35/39 = 0.90. The LLM alone does not know club facts (who is in the government, how the attendance rate is computed, founding year) and invents plausible answers; it does better on general dance knowledge. RAG fixes almost all of that. The 0.96 vs 0.90 gap between BM25 and embeddings is 2.5 questions, which is within what one different judgement would change.
+
+**Agent (22 tasks).** Auto-check / manual verdict: no tools 1 / 4; agent without self-check 14 / 18; full agent 13 / 17. Average LLM calls per task 1.00 / 2.00 / 3.36 and steps 1.00 / 3.00 / 4.55. Tools clearly matter (4–18 solved). The **self-check did not help**: it fixed no task and broke one (t13, traced in section 5), for about 1.4 extra LLM calls per task. A difference of one task is too small to call the loop worse in general, but there is no evidence here that it is better. The auto-check (keyword and tool match) also disagreed with the manual verdict on 4 tasks, which shows why the manual column is needed.
+
+**Main error groups** (53 errors listed in section 6, most of them from the weaker baselines): the LLM alone guesses club facts (33); RAG answers are mostly right and fail when the right document is not retrieved (3 embedding answers of "I don't know") or the answer adds detail the passage does not support; the agent fails by giving up after one empty tool result, by not searching the documents for permissions, and once by trusting a wrong critic.
+
+**Limits.** 39 questions and 22 tasks are small: one item moves a score by 2.5–4.5 points. The no-tools baseline mostly refuses because our system prompt keeps the assistant in the club's scope, so it is a harsh baseline. The tool-error path (`suggest_formation` with 0 dancers) was not exercised because the model answered without calling the tool. The test questions were written by us for our own documents.
+
+**Next steps.** Make the critic quote the tool line it relies on; add a rule to search the documents when a question is about permissions; try BM25 for the first stage with embeddings only as a re-ranker; grow the test set and have a second person grade the answers.

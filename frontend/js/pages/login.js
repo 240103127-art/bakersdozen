@@ -23,7 +23,7 @@ export default async function login(view, { refreshUser }) {
       const { token } = await api("/login", { method: "POST", body: { username: f.get("username"), password: f.get("password") } });
       setToken(token);
       await refreshUser();
-      toast("Welcome back 🔥");
+      toast("Welcome back");
       location.hash = "#/";
       window.dispatchEvent(new Event("bd-logged-in"));
     } catch (err) { toast(err.message, true); }

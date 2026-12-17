@@ -1,4 +1,5 @@
-import { api, state, token, setToken, esc, $, isGov, toast, guard, openModal, formData, avatar, pickFiles, resizeImage, fmtDay, initRipples } from "./core.js";
+import { api, state, token, setToken, esc, $, isGov, toast, guard, openModal, formData, ico, avatar, pickFiles, resizeImage, fmtDay, initRipples } from "./core.js";
+import { LANGS, LANG, setLang } from "./i18n.js";
 import { initGirls } from "./chat.js";
 import home from "./pages/home.js";
 import attendance from "./pages/attendance.js";
@@ -6,30 +7,33 @@ import events from "./pages/events.js";
 import formations from "./pages/formations.js";
 import history from "./pages/history.js";
 import style from "./pages/style.js";
-import hall from "./pages/hall.js";
+import rehearsals from "./pages/rehearsals.js";
+import performances from "./pages/performances.js";
 import photobooth from "./pages/photobooth.js";
 import members from "./pages/members.js";
 import tasks from "./pages/tasks.js";
 import gallery from "./pages/gallery.js";
-import music from "./pages/music.js";
-import videos from "./pages/videos.js";
 import login from "./pages/login.js";
 
 // main = shown in the top bar; the rest go under "More" so the bar stays simple. gov = government only.
 const ROUTES = [
+  // top bar, in this order
   { path: "/", label: "Home", page: home, main: true },
   { path: "/tasks", label: "Tasks", page: tasks, main: true },
+  { path: "/rehearsals", label: "Rehearsals", page: rehearsals, main: true },
+  { path: "/attendance", label: "Attendance", page: attendance, main: true, gov: true },
+  { path: "/style", label: "Style & sound", page: style, main: true, gov: true },
   { path: "/events", label: "Events", page: events, main: true },
-  { path: "/hall", label: "Hall", page: hall, main: true },
-  { path: "/formations", label: "Formations", page: formations, main: true },
-  { path: "/gallery", label: "Gallery", page: gallery, main: true },
-  { path: "/photobooth", label: "Photobooth", page: photobooth, main: true, public: true },
-  { path: "/music", label: "Our music", page: music },
-  { path: "/videos", label: "Performances", page: videos },
-  { path: "/members", label: "Members", page: members },
+  // under "More", in this order
+  { path: "/performances", label: "Performances", page: performances },
+  { path: "/gallery", label: "Gallery", page: gallery },
+  { path: "/photobooth", label: "Photobooth", page: photobooth, public: true },
   { path: "/history", label: "Our story", page: history, public: true },
-  { path: "/attendance", label: "Attendance", page: attendance, gov: true },
-  { path: "/style", label: "Style & sound", page: style, gov: true },
+  { path: "/members", label: "Members", page: members },
+  // not in the menu: the formation board opens from a performance; old addresses (the home page links to them) open Performances
+  { path: "/formations", page: formations, hidden: true },
+  { path: "/music", page: performances, hidden: true },
+  { path: "/videos", page: performances, hidden: true },
   { path: "/login", page: login, public: true, hidden: true },
 ];
 
@@ -40,13 +44,13 @@ function renderNav(current) {
   const visible = ROUTES.filter((r) => !r.hidden && (!r.gov || isGov()) && (state.user || r.public));
   const link = (r) => {
     const badge = r.path === "/tasks" && pendingTasks ? ` <span class="badge">${pendingTasks}</span>` : "";
-    return `<a href="#${r.path}" class="${r.path === current ? "active" : ""}">${r.label}${badge}${r.gov ? ' <span class="lock">★</span>' : ""}</a>`;
+    return `<a href="#${r.path}" class="${r.path === current ? "active" : ""}">${r.label}${badge}${r.gov ? ` <span class="lock" title="Government only">${ico("star")}</span>` : ""}</a>`;
   };
   const extra = visible.filter((r) => !r.main);
   const moreActive = extra.some((r) => r.path === current);
   $("#nav").innerHTML = visible.filter((r) => r.main).map(link).join("") +
-    (extra.length ? `<div class="more ${moreActive ? "active" : ""}" id="more"><button type="button" id="moreBtn">More ▾</button><div class="menu">${extra.map(link).join("")}</div></div>` : "");
-  $("#moreBtn")?.addEventListener("click", (e) => { e.stopPropagation(); $("#more").classList.toggle("open"); });
+    (extra.length ? `<div class="more ${moreActive ? "active" : ""}" id="more"><button type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false">More ${ico("chevron")}</button><div class="menu">${extra.map(link).join("")}</div></div>` : "");
+  $("#moreBtn")?.addEventListener("click", (e) => { e.stopPropagation(); const o = $("#more").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); });
   const u = state.user;
   $("#userbox").innerHTML = u
     ? `<div class="who" id="meBtn" title="Your profile & photo">${avatar(u)}<span class="name">${esc(u.full_name)}<br><span class="role">${esc(u.role_label)}</span></span></div>
@@ -98,7 +102,7 @@ async function route() {
   const r = ROUTES.find((x) => x.path === path) || ROUTES[0];
   if (!state.user && !r.public) { location.hash = "#/login"; return; }
   if (r.gov && !isGov()) { toast("That page is for the Head, Vice Head and Coordinator", true); location.hash = "#/"; return; }
-  $("#nav").classList.remove("open");
+  $("#nav").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false");
   $("#modal").hidden = true;
   document.querySelector(".lightbox")?.remove();
   renderNav(r.path);
@@ -129,7 +133,7 @@ async function refreshTasks(popup = false) {
   renderNav(currentPath());
   const fresh = mine.filter((t) => !t.my_seen && !t.my_done);
   if (popup && fresh.length) {
-    openModal(`<h2>New tasks for you 🔥</h2>
+    openModal(`<h2>New tasks for you</h2>
       <p class="muted" style="margin-top:-8px">From the coordinator. Learn them before the deadline.</p>
       ${fresh.map((t) => `<div class="popup-task">
         ${t.tiktok_meta?.thumbnail ? `<img src="${esc(t.tiktok_meta.thumbnail)}" style="width:44px;height:58px;object-fit:cover;border-radius:8px">` : `<span class="ava" style="background:#2a2a31;color:#fff">♪</span>`}
@@ -144,9 +148,14 @@ async function refreshTasks(popup = false) {
   }
 }
 
-$("#burger").onclick = () => $("#nav").classList.toggle("open");
+$("#burger").onclick = (e) => { const o = $("#nav").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); };
+document.querySelector(".skip")?.addEventListener("click", (e) => { e.preventDefault(); $("#view").focus(); });
 window.addEventListener("hashchange", route);
 window.addEventListener("bd-logged-in", () => refreshTasks(true));
+
+// language switch (English / Russian / Kazakh): the choice is remembered and the page reloads in that language
+$("#lang").innerHTML = LANGS.map(([c, label]) => `<button type="button" data-lang="${c}" lang="${c}" aria-pressed="${c === LANG}" title="${{ en: "English", ru: "Русский", kk: "Қазақша" }[c]}">${label}</button>`).join("");
+$("#lang").onclick = (e) => { const b = e.target.closest("[data-lang]"); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang); };
 
 initRipples();
 (async () => {

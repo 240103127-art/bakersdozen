@@ -20,9 +20,7 @@ export default async function home(view) {
   const d = await api("/dashboard");
   const next = d.next_events[0];
   const todayIso = isoDate(new Date());
-  const ws = parseLocal(d.week[0]);
-  const days = [...Array(7)].map((_, i) => { const x = new Date(ws); x.setDate(ws.getDate() + i); return isoDate(x); });
-  const ours = d.hall_week.filter((b) => b.ours);
+  const reh = d.rehearsal_week;
 
   view.querySelector("#dash").innerHTML = `
   <div class="grid grid-2">
@@ -43,14 +41,10 @@ export default async function home(view) {
         : `<p class="muted">Nothing to learn right now 🔥</p>`}
     </div>
     <div class="card slash">
-      <h3>Hall this week</h3>
-      <div class="stat-big ${ours.length ? "yellow" : "red"}" style="font-size:44px">${ours.length ? `${ours.length}× OURS` : "NOT OURS"}</div>
+      <h3>Rehearsals this week</h3>
+      <div class="stat-big ${reh.length ? "yellow" : ""}" style="font-size:44px">${reh.length ? `${reh.length}× REHEARSAL` : "NONE YET"}</div>
       <div style="margin-top:10px">
-      ${days.map((day) => {
-        const b = d.hall_week.filter((x) => x.date === day);
-        return `<div class="hall-day"><span class="${day === todayIso ? "yellow" : ""}">${fmtDay(day)}</span><span>${
-          b.length ? b.map((x) => `<span class="tag ${x.ours ? "" : "g"}">${x.start_time}–${x.end_time}</span>`).join(" ") : '<span class="muted small">—</span>'}</span></div>`;
-      }).join("")}</div>
+      ${reh.map((r) => `<div class="week-row"><span class="${r.date === todayIso ? "yellow" : ""}">${fmtDay(r.date)}</span><span class="tag">${esc(r.start_time)}${r.end_time ? "–" + esc(r.end_time) : ""}</span></div>`).join("") || '<span class="muted small">The Vice Head has not scheduled any yet.</span>'}</div>
     </div>
     <div class="card slash">
       <h3>Next rehearsal</h3>
@@ -59,7 +53,7 @@ export default async function home(view) {
         ${d.next_rehearsal.note ? `<p>${esc(d.next_rehearsal.note)}</p>` : ""}` : `<p class="muted">Nothing scheduled.</p>`}
       <div class="muted small" style="margin-top:14px">CREW SIZE</div>
       <div class="stat-big red">${d.members}</div>
-      <button class="btn btn-sm btn-y" id="askHall" style="margin-top:12px">Ask the girls ✨</button>
+      <button class="btn btn-sm btn-y" id="askReh" style="margin-top:12px">Ask the girls ✨</button>
     </div>
   </div>
   <div class="quick">
@@ -68,7 +62,7 @@ export default async function home(view) {
     <a href="#/videos">Performances<small>Watch our videos</small></a>
     <a href="#/photobooth">Photobooth<small>Pics with our logo</small></a>
   </div>`;
-  view.querySelector("#askHall").onclick = () => askGirls("Is the dance hall ours this week and when is the next rehearsal?");
+  view.querySelector("#askReh").onclick = () => askGirls("When is the next rehearsal, where is it and what do we work on?");
 
   let timer;
   if (next) {

@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 backend/data/
 .ipynb_checkpoints/
+eval/backups/
+eval/uploads/
