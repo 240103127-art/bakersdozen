@@ -1,6 +1,6 @@
 // Formations board, inspired by choreography apps: colored circles on a stage, one scene per formation,
 // animated transitions, paths, templates. Coordinates are stage percent (x left→right, y back→front).
-import { api, esc, guard, toast, PALETTE, initials, textColorFor, fmtDay, avatar, canArrange, isGov, state, pickFiles, resizeImage, $, $$ } from "../core.js";
+import { confirmBox, api, esc, guard, toast, PALETTE, initials, textColorFor, fmtDay, avatar, canArrange, isGov, state, pickFiles, resizeImage, $, $$ } from "../core.js";
 import { miniStage } from "../stage-mini.js";
 
 const W = 160, H = 100; // svg units; x% * 1.6, y% * 1
@@ -302,7 +302,7 @@ export default async function formations(view) {
     $$("#fSaved a").forEach((a) => (a.onclick = () => open(+a.dataset.id)));
   }
   async function open(id) {
-    if (edit && dirty && !confirm("Discard unsaved changes?")) return;
+    if (edit && dirty && !(await confirmBox("Discard unsaved changes?", { ok: "Discard" }))) return;
     stop();
     const f = await api(`/formations/${id}`);
     doc = { title: f.title, event_id: f.event_id, performance_id: f.performance_id, data: f.data };
@@ -428,10 +428,10 @@ export default async function formations(view) {
   $("#fTitle").oninput = markDirty;
   $("#fEvent").onchange = markDirty;
   $("#fSave").onclick = save;
-  $("#fNew").onclick = () => { if (dirty && !confirm("Discard unsaved changes?")) return; stop(); doc = blank(); docId = null; sceneIdx = 0; dirty = false; syncMeta(); renderAll(); loadSaved(); };
+  $("#fNew").onclick = async () => { if (dirty && !(await confirmBox("Discard unsaved changes?", { ok: "Discard" }))) return; stop(); doc = blank(); docId = null; sceneIdx = 0; dirty = false; syncMeta(); renderAll(); loadSaved(); };
   $("#fDel").onclick = async () => {
     if (!docId) return;
-    if (!confirm("Delete this arrangement?")) return;
+    if (!(await confirmBox("Delete this arrangement?"))) return;
     await guard(() => api(`/formations/${docId}`, { method: "DELETE" }), "Deleted");
     doc = blank(); docId = null; sceneIdx = 0; dirty = false; syncMeta(); renderAll(); loadSaved();
   };

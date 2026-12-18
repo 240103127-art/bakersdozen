@@ -37,6 +37,38 @@ export async function guard(fn, okMsg) {
   try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) { toast(e.message, true); throw e; }
 }
 
+// A centered, on-brand replacement for the browser's confirm(): `if (!(await confirmBox("Delete this?"))) return;`
+// Texts go through the language swap because the element is added to the page like any other.
+export function confirmBox(message, { ok = "Delete", cancel = "Cancel", danger = true } = {}) {
+  return new Promise((resolve) => {
+    const el = document.createElement("div");
+    el.className = "confirm-overlay";
+    el.innerHTML = `
+      <div class="confirm-card ${danger ? "danger" : ""}" role="alertdialog" aria-modal="true">
+        <div class="confirm-icon">${danger ? "!" : "?"}</div>
+        <p class="confirm-msg"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-ghost" data-no></button>
+          <button type="button" class="btn btn-red" data-yes></button>
+        </div>
+      </div>`;
+    $(".confirm-msg", el).textContent = message;
+    $("[data-no]", el).textContent = cancel;
+    $("[data-yes]", el).textContent = ok;
+    const done = (v) => { document.removeEventListener("keydown", key, true); el.classList.add("out"); setTimeout(() => el.remove(), 150); resolve(v); };
+    const key = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); }
+      else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); done(true); }
+    };
+    el.onclick = (e) => { if (e.target === el) done(false); };
+    $("[data-no]", el).onclick = () => done(false);
+    $("[data-yes]", el).onclick = () => done(true);
+    document.addEventListener("keydown", key, true);
+    document.body.appendChild(el);
+    $("[data-no]", el).focus();
+  });
+}
+
 export function openModal(html, onMount) {
   const m = $("#modal"), c = $("#modalCard");
   c.style.width = "";

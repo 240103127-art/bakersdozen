@@ -1,5 +1,5 @@
 // The crew: everyone sees the members; the government can add, edit and remove them.
-import { api, esc, state, isGov, isHead, guard, openModal, formData, PALETTE, avatar, pickFiles, resizeImage, $, $$ } from "../core.js";
+import { confirmBox, api, esc, state, isGov, isHead, guard, openModal, formData, PALETTE, avatar, pickFiles, resizeImage, $, $$ } from "../core.js";
 
 const ROLES = { head: "Head", vice_head: "Vice Head", coordinator: "Coordinator", member: "Member" };
 const ROLE_NOTE = { head: "Leads the club", vice_head: "Makes the arrangements", coordinator: "Gives out the TikTok tasks", member: "Dancer" };
@@ -34,7 +34,7 @@ export default async function members(view) {
       await guard(() => api(`/members/${el.dataset.ph}/photo`, { method: "POST", body: { image } }), "Photo saved"); load();
     }));
     $$("[data-del]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Remove this member? Their attendance history stays.")) return;
+      if (!(await confirmBox("Remove this member? Their attendance history stays."))) return;
       await guard(() => api(`/members/${b.dataset.del}`, { method: "DELETE" }), "Removed"); load();
     }));
   }

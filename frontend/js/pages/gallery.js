@@ -1,5 +1,5 @@
 // Shared club photo gallery with albums.
-import { api, state, esc, isGov, guard, openModal, resizeImage, pickFiles, toast, fmtDay, confetti, $, $$ } from "../core.js";
+import { confirmBox, api, state, esc, isGov, guard, openModal, resizeImage, pickFiles, toast, fmtDay, confetti, $, $$ } from "../core.js";
 
 export default async function gallery(view) {
   let photos = [], album = "All";
@@ -48,7 +48,7 @@ export default async function gallery(view) {
       const n = e.target.dataset.n;
       if (n) { i = (i + +n + list.length) % list.length; show(); }
       if (e.target.dataset.del !== undefined) {
-        if (!confirm("Delete this photo?")) return;
+        if (!(await confirmBox("Delete this photo?"))) return;
         await guard(() => api(`/gallery/${list[i].id}`, { method: "DELETE" }), "Photo deleted");
         close(); load();
       }

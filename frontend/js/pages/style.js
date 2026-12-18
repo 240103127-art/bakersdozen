@@ -1,5 +1,5 @@
 // Music & style (government): write the idea for a performance, get example songs from Spotify.
-import { api, esc, guard, fmtDay, toast, $, $$ } from "../core.js";
+import { confirmBox, api, esc, guard, toast, $, $$ } from "../core.js";
 
 const GENRES = ["phonk", "hip hop", "trap", "krump", "afrobeats", "amapiano", "dancehall", "house", "k-pop", "r&b", "funk", "jersey club"];
 
@@ -12,10 +12,7 @@ export default async function style(view) {
   </div>
   <div class="card slash" style="max-width:860px">
     <form id="sf">
-      <div class="row">
-        <label class="f"><span>Name of the idea</span><input name="title" required placeholder="Nauryz opener"></label>
-        <label class="f"><span>For which performance</span><select name="event_id" id="evSel"><option value="">— not decided —</option></select></label>
-      </div>
+      <label class="f"><span>Name of the performance</span><input name="title" required placeholder="Nauryz opener"></label>
       <label class="f"><span>Style</span><input name="style" required placeholder="Hip-hop with krump parts, hard hits, girly ending"></label>
       <label class="f"><span>The idea</span><textarea name="description" rows="4" placeholder="Start in a clump in the dark, explode on the drop, V for the chorus, everyone in black with red details…"></textarea></label>
       <label class="f" style="margin-bottom:6px"><span>Music genre</span></label>
@@ -26,9 +23,6 @@ export default async function style(view) {
   </div>
   <h3 class="card-title" style="margin:30px 0 12px;font-size:26px">Saved ideas</h3>
   <div class="grid grid-2" id="ideas"></div>`;
-
-  const evs = await api("/events");
-  $("#evSel").insertAdjacentHTML("beforeend", evs.map((e) => `<option value="${e.id}">${esc(e.performance)} · ${fmtDay(e.starts_at)}</option>`).join(""));
 
   function setGenre(g) {
     genre = g;
@@ -74,13 +68,13 @@ export default async function style(view) {
     $("#ideas").innerHTML = list.length ? list.map((s) => `
       <div class="card idea">
         <div class="actions" style="justify-content:space-between;flex-wrap:nowrap"><h4>${esc(s.title)}</h4><button class="icon-btn" data-del="${s.id}">✕</button></div>
-        <div class="actions" style="margin:6px 0">${s.event_performance ? `<span class="tag">${esc(s.event_performance)}</span>` : ""}${s.genre ? `<span class="tag l">${esc(s.genre)}</span>` : ""}</div>
+        <div class="actions" style="margin:6px 0">${s.genre ? `<span class="tag l">${esc(s.genre)}</span>` : ""}</div>
         <div class="small"><b style="font-weight:500">${esc(s.style)}</b></div>
         ${s.description ? `<p class="small">${esc(s.description)}</p>` : ""}
         ${s.tracks.map((t) => `<a class="small" style="display:block;color:var(--sage);text-decoration:none" target="_blank" rel="noopener" href="${esc(t.url)}">♪ ${esc(t.name)} — ${esc(t.artists)}</a>`).join("")}
       </div>`).join("") : `<div class="empty">No ideas saved yet.</div>`;
     $$("[data-del]", $("#ideas")).forEach((b) => (b.onclick = async () => {
-      if (!confirm("Delete this idea?")) return;
+      if (!(await confirmBox("Delete this idea?"))) return;
       await guard(() => api(`/styles/${b.dataset.del}`, { method: "DELETE" }), "Deleted"); loadIdeas();
     }));
   }
@@ -89,7 +83,6 @@ export default async function style(view) {
     e.preventDefault();
     const f = new FormData(e.target);
     const body = { title: f.get("title"), style: f.get("style"), description: f.get("description") || null, genre: genre || null,
-      event_id: f.get("event_id") ? +f.get("event_id") : null,
       tracks: picked.map(({ id, name, artists, url, embed, image }) => ({ id, name, artists, url, embed, image })) };
     await guard(() => api("/styles", { method: "POST", body }), "Idea saved ✨");
     e.target.reset(); picked = []; setGenre(""); $("#pickedN").textContent = ""; loadIdeas();

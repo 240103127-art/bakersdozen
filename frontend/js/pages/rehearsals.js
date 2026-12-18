@@ -1,5 +1,5 @@
 // Rehearsals: the week's schedule (when, where, what we work on). The Vice Head (and the Head) set it.
-import { api, esc, canSchedule, guard, openModal, formData, isoDate, parseLocal, fmtShort, ico, $, $$ } from "../core.js";
+import { confirmBox, api, esc, canSchedule, guard, openModal, formData, isoDate, parseLocal, fmtShort, ico, $, $$ } from "../core.js";
 
 const DAY = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
@@ -33,7 +33,7 @@ export default async function rehearsals(view) {
     }).join("");
     $$("[data-edit]").forEach((b) => (b.onclick = () => form(all.find((r) => r.id === +b.dataset.edit))));
     $$("[data-del]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Delete this rehearsal? Its attendance is deleted with it.")) return;
+      if (!(await confirmBox("Delete this rehearsal? Its attendance is deleted with it."))) return;
       await guard(() => api(`/rehearsals/${b.dataset.del}`, { method: "DELETE" }), "Removed"); load();
     }));
   }

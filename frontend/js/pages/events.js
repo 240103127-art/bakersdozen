@@ -1,4 +1,4 @@
-import { api, esc, isHead, guard, openModal, formData, fmtTime, month, dayNum, parseLocal, avatar, $, $$ } from "../core.js";
+import { confirmBox, api, esc, isHead, guard, openModal, formData, fmtTime, month, dayNum, parseLocal, avatar, $, $$ } from "../core.js";
 
 export default async function events(view) {
   const gov = isHead();
@@ -42,7 +42,7 @@ export default async function events(view) {
       </div>`).join("") : `<div class="empty">No gigs yet. ${gov ? "Hit “New gig” to add the first one." : "Stay tuned."}</div>`;
     $$("[data-edit]").forEach((b) => (b.onclick = () => form(list.find((x) => x.id === +b.dataset.edit))));
     $$("[data-del]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Delete this gig?")) return;
+      if (!(await confirmBox("Delete this gig?"))) return;
       await guard(() => api(`/events/${b.dataset.del}`, { method: "DELETE" }), "Gig deleted"); load();
     }));
   }

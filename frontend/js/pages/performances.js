@@ -1,5 +1,5 @@
 // Performances: one card per performance. Its name, then the video, then the song and the formation.
-import { api, state, esc, isGov, canArrange, guard, openModal, uploadForm, fmtSize, confetti, toast, pickFiles, ico, $, $$ } from "../core.js";
+import { confirmBox, api, state, esc, isGov, canArrange, guard, openModal, uploadForm, fmtSize, confetti, toast, pickFiles, ico, $, $$ } from "../core.js";
 
 export default async function performances(view) {
   const gov = isGov(), arrange = canArrange();
@@ -86,7 +86,7 @@ export default async function performances(view) {
       const r = bar.getBoundingClientRect(); player.currentTime = ((e.clientX - r.left) / r.width) * player.duration;
     }));
     $$("[data-delm]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Delete this song?")) return;
+      if (!(await confirmBox("Delete this song?"))) return;
       if (playing === +b.dataset.delm) { player.pause(); playing = null; }
       await guard(() => api(`/music/${b.dataset.delm}`, { method: "DELETE" }), "Deleted"); load();
     }));
@@ -95,12 +95,12 @@ export default async function performances(view) {
     $$("[data-upf]").forEach((b) => (b.onclick = () => uploadFormationFile(b.dataset.upf)));
     $$("[data-viewff]").forEach((b) => (b.onclick = () => viewFormationFile(find("formation_files", b.dataset.viewff))));
     $$("[data-delff]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Delete this formation file?")) return;
+      if (!(await confirmBox("Delete this formation file?"))) return;
       await guard(() => api(`/formation-files/${b.dataset.delff}`, { method: "DELETE" }), "Deleted"); load();
     }));
     $$("[data-editp]").forEach((b) => (b.onclick = () => perfForm(perfList.find((p) => p.id === +b.dataset.editp))));
     $$("[data-delp]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Delete this performance? Its video, song and formation stay in the club's files.")) return;
+      if (!(await confirmBox("Delete this performance? Its video, song and formation stay in the club's files."))) return;
       await guard(() => api(`/performances/${b.dataset.delp}`, { method: "DELETE" }), "Performance deleted"); load();
     }));
   }
@@ -148,7 +148,7 @@ export default async function performances(view) {
       ${canDel ? `<button class="btn btn-sm btn-ghost" id="del">Delete</button>` : ""}<button class="btn btn-sm btn-ghost" data-close>Close</button></div>`,
     (c, close) => {
       c.querySelector("#del")?.addEventListener("click", async () => {
-        if (!confirm("Delete this video?")) return;
+        if (!(await confirmBox("Delete this video?"))) return;
         await guard(() => api(`/videos/${v.id}`, { method: "DELETE" }), "Video deleted"); close(); load();
       });
       // stop the video when the window closes (an iframe is removed with the window, a <video> must be paused)

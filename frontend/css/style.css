@@ -476,6 +476,16 @@ body.chat-open .chat { transform: none; opacity: 1; pointer-events: auto; }
 .modal[hidden] { display: none; }
 .modal-card { background: var(--panel); border: 2px solid var(--red); width: min(560px, 100%); max-height: 90vh; overflow: auto; padding: 24px; box-shadow: 10px 10px 0 rgba(225, 6, 0, .3); }
 .modal-card h2 { font-family: var(--display); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 16px; font-size: 32px; line-height: 1; }
+/* confirm dialog (replaces the browser's confirm box) */
+.confirm-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, .78); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 20px; animation: fadeIn .15s ease-out; }
+.confirm-overlay.out { opacity: 0; transition: opacity .15s; }
+.confirm-card { background: var(--panel); border: 2px solid var(--red); width: min(420px, 100%); padding: 28px 26px 22px; text-align: center; box-shadow: 10px 10px 0 rgba(225, 6, 0, .3); position: relative; animation: pop .25s cubic-bezier(.2, .9, .3, 1.2); }
+.confirm-card::before { content: ""; position: absolute; top: -2px; left: -2px; width: 70px; height: 5px; background: var(--red); }
+.confirm-icon { width: 54px; height: 54px; margin: 0 auto 14px; display: grid; place-items: center; border: 2px solid var(--red); color: var(--red); font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1; transform: skewX(-8deg); }
+.confirm-msg { font-family: var(--display); font-weight: 800; letter-spacing: .5px; text-transform: uppercase; font-size: 24px; line-height: 1.15; margin: 0 0 22px; color: var(--white); }
+.confirm-actions { display: flex; gap: 10px; justify-content: center; }
+.confirm-actions .btn { flex: 1; justify-content: center; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 80px); z-index: 95; background: var(--white); color: #000; opacity: 0;
   font-weight: 600; padding: 10px 18px; border-left: 6px solid var(--red); transition: transform .25s, opacity .25s; pointer-events: none; max-width: 90vw;

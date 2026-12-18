@@ -1,4 +1,4 @@
-import { api, esc, isGov, guard, openModal, formData, $, $$ } from "../core.js";
+import { confirmBox, api, esc, isGov, guard, openModal, formData, $, $$ } from "../core.js";
 
 export default async function history(view) {
   const gov = isGov();
@@ -21,7 +21,7 @@ export default async function history(view) {
       </div>`).join("") || `<div class="empty">No chapters yet.</div>`;
     $$("[data-edit]").forEach((b) => (b.onclick = () => form(items.find((x) => x.id === +b.dataset.edit))));
     $$("[data-del]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Delete this chapter?")) return;
+      if (!(await confirmBox("Delete this chapter?"))) return;
       await guard(() => api(`/history/${b.dataset.del}`, { method: "DELETE" }), "Deleted"); load();
     }));
   }

@@ -1,4 +1,4 @@
-import { api, esc, isGov, canSchedule, guard, openModal, formData, fmtDay, isoDate, avatar, $, $$ } from "../core.js";
+import { confirmBox, api, esc, isGov, canSchedule, guard, openModal, formData, fmtDay, isoDate, avatar, $, $$ } from "../core.js";
 
 const STATUSES = ["present", "late", "absent", "excused"];
 
@@ -65,7 +65,7 @@ export default async function attendance(view) {
     });
     $("#saveRoll").onclick = async () => { await guard(() => api(`/rehearsals/${id}/attendance`, { method: "PUT", body: { marks } }), "Roll call saved ✔"); loadList(); loadStats(); };
     $("#delReh").onclick = async () => {
-      if (!confirm("Delete this rehearsal and its attendance?")) return;
+      if (!(await confirmBox("Delete this rehearsal and its attendance?"))) return;
       await guard(() => api(`/rehearsals/${id}`, { method: "DELETE" }), "Deleted");
       current = null; roll.innerHTML = `<div class="empty">Pick a rehearsal on the right.</div>`; loadList(); loadStats();
     };

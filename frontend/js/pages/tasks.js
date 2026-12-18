@@ -1,5 +1,5 @@
 // Tasks: the coordinator finds TikTok choreographies and gives them out (solo / group / everyone) with deadlines.
-import { api, state, esc, guard, openModal, avatar, canGiveTasks, parseLocal, fmtDay, toast, confetti, $, $$ } from "../core.js";
+import { confirmBox, api, state, esc, guard, openModal, avatar, canGiveTasks, parseLocal, fmtDay, toast, confetti, $, $$ } from "../core.js";
 
 export function dueBadge(deadline) {
   if (!deadline) return `<span class="due">no deadline</span>`;
@@ -75,7 +75,7 @@ export default async function tasks(view, { refreshTasks }) {
     }));
     $$("[data-edit]").forEach((b) => (b.onclick = () => form(list.find((x) => x.id === +b.dataset.edit))));
     $$("[data-del]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Delete this task for everyone?")) return;
+      if (!(await confirmBox("Delete this task for everyone?"))) return;
       await guard(() => api(`/tasks/${b.dataset.del}`, { method: "DELETE" }), "Task deleted"); load();
     }));
   }
