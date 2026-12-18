@@ -102,14 +102,31 @@ def main() -> None:
     # 1. files -> Vercel Blob, remembering the new address of each one
     moved: dict[str, str] = {}
     if files:
+        import time
+        from datetime import timedelta
+
         from vercel.blob import sync as blob
+        try:  # the SDK gives each request 60 s: too short for a 10 MB song on a slow home connection
+            from vercel._internal.core import http as _blob_http
+            _blob_http.DEFAULT_TIMEOUT = timedelta(minutes=10)
+        except Exception:
+            pass
         for i, f in enumerate(files, 1):
             rel = f.relative_to(uploads).as_posix()
             ctype = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
-            res = blob.put_blob(rel, f.read_bytes(), access=os.getenv("BLOB_ACCESS", "public"), content_type=ctype,
-                                allow_overwrite=True, cache_control_max_age=31536000)
+            for attempt in range(1, 4):
+                try:
+                    res = blob.put_blob(rel, f.read_bytes(), access=os.getenv("BLOB_ACCESS", "public"),
+                                        content_type=ctype, allow_overwrite=True, cache_control_max_age=31536000)
+                    break
+                except Exception as e:
+                    if attempt == 3:
+                        sys.exit(f"Uploading {rel} failed 3 times ({type(e).__name__}). Nothing was copied to the "
+                                 "database yet; check the internet connection and run the same command again.")
+                    print(f"  {rel}: upload failed ({type(e).__name__}), trying again…")
+                    time.sleep(3 * attempt)
             moved[f"/uploads/{rel}"] = res.url
-            print(f"  file {i}/{len(files)}  {rel}")
+            print(f"  file {i}/{len(files)}  {rel}  ({f.stat().st_size / 1024 / 1024:.1f} MB)", flush=True)
 
     def fix(v):
         if isinstance(v, str) and "/uploads/" in v:
