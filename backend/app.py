@@ -32,18 +32,19 @@ import media  # noqa: E402
 import tiktok  # noqa: E402
 import rag  # noqa: E402
 import spotify  # noqa: E402
-from db import (ARRANGERS, GOV_ROLES, HEADS, SCHEDULERS, ROLE_LABELS, TASK_GIVERS, UPLOADS, db, hash_password,  # noqa: E402
+from db import (ARRANGERS, GOV_ROLES, HEADS, SCHEDULERS, ROLE_LABELS, TASK_GIVERS, UPLOADS, USE_TURSO, db, hash_password,  # noqa: E402
                 init_db, jload, rows, verify_password)
 
 FRONTEND = Path(__file__).parent.parent / "frontend"
 
 app = FastAPI(title="Baker's Dozen")
 init_db()
-try:
-    from backup import backup_db
-    backup_db()  # small safety copy of the database at every start (last 10 kept)
-except Exception as e:  # a failed backup must never stop the site
-    print("backup skipped:", e)
+if not USE_TURSO:  # the live site's database is in Turso, which keeps its own restore points
+    try:
+        from backup import backup_db
+        backup_db()  # small safety copy of the database at every start (last 10 kept)
+    except Exception as e:  # a failed backup must never stop the site
+        print("backup skipped:", e)
 
 
 # ---------------- auth ----------------
@@ -896,11 +897,18 @@ def chat(body: ChatIn, user: dict = Depends(current_user)):
 @app.get("/api/status")
 def status():
     return {"llm": bool(os.getenv("LLM_API_KEY")), "spotify": spotify.configured(),
-            "embeddings": rag.embeddings_available()}
+            "embeddings": rag.embeddings_available(), "database": "turso" if USE_TURSO else "sqlite",
+            "files": "vercel-blob" if media.USE_BLOB else "local", "upload_limit_mb": media.UPLOAD_LIMIT_MB}
 
 
 # ---------------- frontend ----------------
-UPLOADS.mkdir(parents=True, exist_ok=True)
+if not media.USE_BLOB:  # on the live site files are in Vercel Blob and have their own https addresses
+    try:
+        UPLOADS.mkdir(parents=True, exist_ok=True)
+    except OSError as e:  # read-only disk (Vercel without a Blob store): the site still starts
+        print("uploads folder unavailable:", e)
+
+
 @app.middleware("http")
 async def revalidate_site_files(request, call_next):
     """Browsers must re-check the site's own scripts and styles on every load, so an update shows up
@@ -911,7 +919,8 @@ async def revalidate_site_files(request, call_next):
     return resp
 
 
-app.mount("/uploads", StaticFiles(directory=UPLOADS), name="uploads")
+if UPLOADS.is_dir():
+    app.mount("/uploads", StaticFiles(directory=UPLOADS), name="uploads")
 app.mount("/assets", StaticFiles(directory=FRONTEND / "assets"), name="assets")
 app.mount("/css", StaticFiles(directory=FRONTEND / "css"), name="css")
 app.mount("/js", StaticFiles(directory=FRONTEND / "js"), name="js")

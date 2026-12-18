@@ -181,8 +181,17 @@ const UI = {
 };
 export const ico = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${UI[name] || ""}</svg>`;
 
+// What the server can take: on the live site (Vercel) files are capped at a few MB.
+let limitsPromise;
+export function serverLimits() {
+  return (limitsPromise ??= fetch("/api/status").then((r) => r.json()).catch(() => ({})));
+}
+const tooBig = (mb) => `On the live site a file can be up to ${mb} MB. Put videos on YouTube and add the link; for songs, add a Spotify link.`;
+
 // Multipart upload with a progress callback (for big music / video files).
-export function uploadForm(path, form, onProgress) {
+export async function uploadForm(path, form, onProgress) {
+  const mb = (await serverLimits()).upload_limit_mb;
+  if (mb) for (const v of form.values()) if (v instanceof File && v.size > mb * 1024 * 1024) throw new Error(tooBig(mb));
   return new Promise((res, rej) => {
     const x = new XMLHttpRequest();
     x.open("POST", "/api" + path);
@@ -190,6 +199,7 @@ export function uploadForm(path, form, onProgress) {
     x.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     x.onload = () => {
       let d = null; try { d = JSON.parse(x.responseText); } catch { /* */ }
+      if (x.status === 413) return rej(new Error(tooBig(mb || 4)));
       x.status < 300 ? res(d) : rej(new Error(d?.detail || x.statusText || "Upload failed"));
     };
     x.onerror = () => rej(new Error("Network error — is the server running?"));

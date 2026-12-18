@@ -6,3 +6,5 @@ backend/data/
 .ipynb_checkpoints/
 eval/backups/
 eval/uploads/
+backend/.env.vercel
+.vercel/

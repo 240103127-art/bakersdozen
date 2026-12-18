@@ -9,6 +9,10 @@ from pathlib import Path
 
 DB_PATH = Path(os.getenv("DB_PATH", Path(__file__).parent / "data" / "club.db"))
 UPLOADS = DB_PATH.parent / "uploads"
+# On the live site (Vercel) the data lives in Turso, a hosted SQLite database, because Vercel's disk is
+# wiped all the time. Locally nothing changes: without TURSO_DATABASE_URL the SQLite file above is used.
+TURSO_URL = os.getenv("TURSO_DATABASE_URL", "").strip()
+USE_TURSO = bool(TURSO_URL)
 
 GOV_ROLES = {"head", "vice_head", "coordinator"}
 ROLE_LABELS = {
@@ -173,6 +177,11 @@ def verify_password(password: str, stored: str) -> bool:
 
 
 def connect() -> sqlite3.Connection:
+    if USE_TURSO:
+        import turso
+        conn = turso.connect(TURSO_URL, os.getenv("TURSO_AUTH_TOKEN", ""))
+        conn.queue("PRAGMA foreign_keys = ON")
+        return conn
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row

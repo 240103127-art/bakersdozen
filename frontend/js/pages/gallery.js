@@ -1,5 +1,5 @@
 // Shared club photo gallery with albums.
-import { confirmBox, api, state, esc, isGov, guard, openModal, resizeImage, pickFiles, toast, fmtDay, confetti, $, $$ } from "../core.js";
+import { confirmBox, api, state, esc, isGov, guard, openModal, resizeImage, pickFiles, toast, fmtDay, confetti, serverLimits, $, $$ } from "../core.js";
 
 export default async function gallery(view) {
   let photos = [], album = "All";
@@ -79,9 +79,11 @@ export default async function gallery(view) {
         go.disabled = true;
         const alb = c.querySelector("#alb").value.trim() || "Us", cap = c.querySelector("#cap").value.trim() || null;
         try {
-          for (let k = 0; k < chosen.length; k += 4) {
-            go.textContent = `Uploading ${Math.min(k + 4, chosen.length)}/${chosen.length}…`;
-            const images = await Promise.all(chosen.slice(k, k + 4).map((f) => resizeImage(f, 2000, 0.88)));
+          // the live site takes one photo per request (its server accepts at most 4.5 MB at a time)
+          const per = (await serverLimits()).upload_limit_mb ? 1 : 4;
+          for (let k = 0; k < chosen.length; k += per) {
+            go.textContent = `Uploading ${Math.min(k + per, chosen.length)}/${chosen.length}…`;
+            const images = await Promise.all(chosen.slice(k, k + per).map((f) => resizeImage(f, 2000, 0.88)));
             await api("/gallery", { method: "POST", body: { album: alb, caption: cap, images } });
           }
           toast(`${chosen.length} photo${chosen.length > 1 ? "s" : ""} added 📸`); confetti(go);

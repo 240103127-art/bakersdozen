@@ -1,0 +1,7 @@
+# Not needed by the live site; keeps the Vercel function small.
+eval/
+backend/data/
+backend/.env
+**/.venv/
+**/__pycache__/
+*.ipynb

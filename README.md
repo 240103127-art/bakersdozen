@@ -24,6 +24,11 @@ Open **http://localhost:8000**. The database (`backend/data/club.db`) is created
 
 Change the passwords (🔑 button) and add the real members on the **Members** page. New members get password `bakers13` unless you set one.
 
+## Put it online (free)
+
+See **[DEPLOY_VERCEL.md](DEPLOY_VERCEL.md)**: Vercel for the site, Turso for the database, Vercel Blob for photos and files.
+No bank card needed. Running it locally (above) is unchanged.
+
 ## Where the data lives and backups
 
 Everything (accounts, history, events, rehearsals, performances, formations, tasks, attendance) is stored in one SQLite file, `backend/data/club.db`; photos, music and videos are in `backend/data/uploads/`. It stays there after you reload the page, log out or restart the server, and logins stay active until you press Out. The database is only filled with the starter accounts when it is completely empty.

@@ -1,6 +1,14 @@
-"""Saving uploaded photos (member avatars, gallery) to backend/data/uploads/."""
+"""Saving uploaded photos, music, videos and formation files.
+
+Locally they go to backend/data/uploads/ and are served at /uploads/... .
+On the live site (Vercel, whose disk is wiped all the time) they go to Vercel Blob instead and the
+database keeps the file's full https://...blob.vercel-storage.com/... address. Vercel Blob is used
+when the project has a Blob store connected (BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID is set).
+"""
 import base64
 import io
+import mimetypes
+import os
 import secrets
 
 from PIL import Image, ImageOps
@@ -8,6 +16,29 @@ from PIL import Image, ImageOps
 from db import UPLOADS
 
 MAX_BYTES = 15 * 1024 * 1024
+USE_BLOB = bool(os.getenv("BLOB_READ_WRITE_TOKEN") or os.getenv("BLOB_STORE_ID"))
+# A Vercel function accepts at most 4.5 MB per request, so on the live site files are capped below that.
+# Videos and songs go on YouTube / Spotify and are added as links.
+UPLOAD_LIMIT_MB = float(os.getenv("UPLOAD_LIMIT_MB", "4")) if USE_BLOB else None
+
+
+def _store(data: bytes, folder: str, ext: str) -> str:
+    """Save bytes under folder/ with a random name. Returns the address the site shows it at."""
+    name = f"{secrets.token_hex(8)}{ext}"
+    if USE_BLOB:
+        from vercel.blob import sync as blob
+        ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        try:
+            res = blob.put_blob(f"{folder}/{name}", data, access=os.getenv("BLOB_ACCESS", "public"),
+                                content_type=ctype, cache_control_max_age=31536000)  # names never repeat
+        except Exception as e:
+            print("blob upload failed:", type(e).__name__, e)
+            raise ValueError("Saving the file failed, try again in a moment") from e
+        return res.url
+    d = UPLOADS / folder
+    d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_bytes(data)
+    return f"/uploads/{folder}/{name}"
 
 
 def _decode(data_url: str) -> Image.Image:
@@ -25,11 +56,9 @@ def _decode(data_url: str) -> Image.Image:
 
 
 def _save(img: Image.Image, folder: str, quality: int = 86) -> str:
-    d = UPLOADS / folder
-    d.mkdir(parents=True, exist_ok=True)
-    name = f"{secrets.token_hex(8)}.jpg"
-    img.save(d / name, "JPEG", quality=quality)
-    return f"/uploads/{folder}/{name}"
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=quality)
+    return _store(buf.getvalue(), folder, ".jpg")
 
 
 def save_avatar(data_url: str) -> str:
@@ -57,6 +86,12 @@ def delete(url: str | None) -> None:
             p.unlink(missing_ok=True)
         except OSError:
             pass
+    elif url and USE_BLOB and ".blob.vercel-storage.com/" in url:
+        try:
+            from vercel.blob import sync as blob
+            blob.delete_blob(url)
+        except Exception as e:  # a file left behind must never break deleting the entry
+            print("blob delete skipped:", e)
 
 
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".webm"}
@@ -66,10 +101,17 @@ FORMATION_EXT = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov
 
 async def save_upload(upload, folder: str, allowed: set[str], max_mb: int) -> tuple[str, int]:
     """Stream an uploaded file to disk in chunks (works for big videos). Returns (url, size)."""
-    import os
     ext = os.path.splitext(upload.filename or "")[1].lower()
     if ext not in allowed:
         raise ValueError(f"File type {ext or '?'} is not allowed. Use: {', '.join(sorted(allowed))}")
+    if USE_BLOB:
+        limit = int(min(max_mb, UPLOAD_LIMIT_MB) * 1024 * 1024)
+        data = bytearray()
+        while chunk := await upload.read(1024 * 1024):
+            data += chunk
+            if len(data) > limit:
+                raise ValueError(too_big_message())
+        return _store(bytes(data), folder, ext), len(data)
     d = UPLOADS / folder
     d.mkdir(parents=True, exist_ok=True)
     name = f"{secrets.token_hex(8)}{ext}"
@@ -89,3 +131,8 @@ def save_poster(data_url: str) -> str:
     img = _decode(data_url)
     img.thumbnail((960, 960), Image.LANCZOS)
     return _save(img, "videos/posters", quality=80)
+
+
+def too_big_message() -> str:
+    return (f"On the live site a file can be up to {UPLOAD_LIMIT_MB:g} MB. Put videos on YouTube and add the link; "
+            "for songs, add a Spotify link.")
