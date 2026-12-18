@@ -41,8 +41,8 @@ export default async function rehearsals(view) {
   function form(r) {
     openModal(`<h2>${r ? "Edit rehearsal" : "New rehearsal"}</h2>
     <form id="rf"><div class="row"><label class="f"><span>Date</span><input type="date" name="date" value="${esc(r?.date || isoDate(monday))}" required></label>
-    <label class="f"><span>From</span><input type="time" name="start_time" value="${esc(r?.start_time || "18:00")}" required></label>
-    <label class="f"><span>To</span><input type="time" name="end_time" value="${esc(r?.end_time || "20:00")}"></label></div>
+    <label class="f"><span>From</span><input type="time" name="start_time" value="${esc(r?.start_time || "17:30")}" required></label>
+    <label class="f"><span>To</span><input type="time" name="end_time" value="${esc(r?.end_time || "20:30")}"></label></div>
     <label class="f"><span>Where</span><input name="location" value="${esc(r?.location || "Dance hall")}"></label>
     <label class="f"><span>What we will do</span><textarea name="note" rows="3" placeholder="Clean the chorus, formations 3–5">${esc(r?.note || "")}</textarea></label>
     <div class="actions"><button class="btn btn-red">Save</button><button type="button" class="btn btn-ghost" data-close>Cancel</button></div></form>`,

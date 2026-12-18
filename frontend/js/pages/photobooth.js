@@ -520,7 +520,13 @@ export default async function photobooth(view) {
   }
 
   function drawObj(x, o) {
-    x.save(); x.translate(o.x, o.y); x.rotate(o.rot);
+    x.save();
+    // the effects drawn before the stickers leave the canvas with a see-through fill, a shadow or a blend mode:
+    // an emoji takes its alpha from the fill colour, so it vanished. Start every sticker from a clean state.
+    x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.filter = "none";
+    x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetX = 0; x.shadowOffsetY = 0;
+    x.fillStyle = "#000"; x.strokeStyle = "#000"; x.setLineDash([]);
+    x.translate(o.x, o.y); x.rotate(o.rot);
     x.textAlign = "center"; x.textBaseline = "middle";
     if (o.kind === "emoji") { x.font = `${o.size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.fillText(o.value, 0, 0); }
     else {

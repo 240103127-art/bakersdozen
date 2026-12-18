@@ -1,10 +1,18 @@
 // Small read-only stage preview (used in chat and scene thumbnails).
 import { PALETTE, esc } from "./core.js";
 
-export function miniStage(points, { colors, labels, w = 160, h = 100 } = {}) {
+let miniId = 0;
+export function miniStage(points, { colors, labels, photos, w = 160, h = 100 } = {}) {
   const sx = (x) => (x / 100) * w, sy = (y) => (y / 100) * h;
   const dots = points.map(([x, y], i) => {
-    const c = colors?.[i] || PALETTE[i % PALETTE.length];
+    const c = colors?.[i] || PALETTE[i % PALETTE.length], ph = photos?.[i], r = w / 34;
+    if (ph) { // a photo of the dancer in a coloured ring; every svg on the page needs its own clip id
+      const id = `mc${++miniId}`;
+      return `<clipPath id="${id}"><circle cx="${sx(x)}" cy="${sy(y)}" r="${r}"/></clipPath>
+        <circle cx="${sx(x)}" cy="${sy(y)}" r="${r}" fill="#222"/>
+        <image href="${esc(ph)}" x="${sx(x) - r}" y="${sy(y) - r}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>
+        <circle cx="${sx(x)}" cy="${sy(y)}" r="${r}" fill="none" stroke="${c}" stroke-width="1"/>`;
+    }
     return `<circle cx="${sx(x)}" cy="${sy(y)}" r="${w / 34}" fill="${c}" stroke="#000" stroke-width=".6"/>` +
       (labels ? `<text x="${sx(x)}" y="${sy(y) + 1.6}" font-size="${w / 48}" text-anchor="middle" fill="#000">${esc(labels[i] || "")}</text>` : "");
   }).join("");

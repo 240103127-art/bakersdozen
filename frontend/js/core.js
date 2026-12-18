@@ -69,6 +69,52 @@ export function confirmBox(message, { ok = "Delete", cancel = "Cancel", danger =
   });
 }
 
+// A centered, on-brand replacement for prompt() that asks for a number: `const n = await numberBox("How many?", { value: 13, presets: [10, 13, 20] })`.
+// Resolves to the number, or null when cancelled.
+export function numberBox(message, { value = 13, min = 1, max = 40, presets = [], ok = "Add", cancel = "Cancel" } = {}) {
+  return new Promise((resolve) => {
+    const el = document.createElement("div");
+    el.className = "confirm-overlay";
+    el.innerHTML = `
+      <div class="confirm-card" role="dialog" aria-modal="true">
+        <p class="confirm-msg"></p>
+        <div class="num-pick">
+          <button type="button" class="btn btn-ghost" data-step="-1" aria-label="Less">−</button>
+          <input type="number" inputmode="numeric" data-num>
+          <button type="button" class="btn btn-ghost" data-step="1" aria-label="More">+</button>
+        </div>
+        <div class="num-presets"></div>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-ghost" data-no></button>
+          <button type="button" class="btn btn-red" data-yes></button>
+        </div>
+      </div>`;
+    $(".confirm-msg", el).textContent = message;
+    $("[data-no]", el).textContent = cancel;
+    $("[data-yes]", el).textContent = ok;
+    const input = $("[data-num]", el);
+    input.min = min; input.max = max; input.value = value;
+    const clampN = (n) => Math.max(min, Math.min(max, Math.round(+n) || min));
+    $(".num-presets", el).innerHTML = presets.map((p) => `<button type="button" class="chip-btn" data-p="${p}">${p}</button>`).join("");
+    const done = (v) => { document.removeEventListener("keydown", key, true); el.classList.add("out"); setTimeout(() => el.remove(), 150); resolve(v); };
+    const key = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(null); }
+      else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); done(clampN(input.value)); }
+    };
+    el.onclick = (e) => {
+      if (e.target === el) return done(null);
+      const s = e.target.closest("[data-step]"), p = e.target.closest("[data-p]");
+      if (s) input.value = clampN(+input.value + +s.dataset.step);
+      if (p) done(clampN(p.dataset.p));
+    };
+    $("[data-no]", el).onclick = () => done(null);
+    $("[data-yes]", el).onclick = () => done(clampN(input.value));
+    document.addEventListener("keydown", key, true);
+    document.body.appendChild(el);
+    input.focus(); input.select();
+  });
+}
+
 export function openModal(html, onMount) {
   const m = $("#modal"), c = $("#modalCard");
   c.style.width = "";

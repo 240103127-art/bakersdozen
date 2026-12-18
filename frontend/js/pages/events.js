@@ -26,7 +26,7 @@ export default async function events(view) {
 
   async function load() {
     const list = await api("/events" + ($("#showPast").checked ? "?all=1" : ""));
-    list.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    list.sort((a, b) => b.starts_at.localeCompare(a.starts_at)); // newest first, oldest at the bottom
     const now = Date.now();
     $("#evList").innerHTML = list.length ? list.map((e) => `
       <div class="event ${parseLocal(e.starts_at).getTime() < now ? "past" : ""}">

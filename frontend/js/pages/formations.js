@@ -1,6 +1,6 @@
 // Formations board, inspired by choreography apps: colored circles on a stage, one scene per formation,
 // animated transitions, paths, templates. Coordinates are stage percent (x left→right, y back→front).
-import { confirmBox, api, esc, guard, toast, PALETTE, initials, textColorFor, fmtDay, avatar, canArrange, isGov, state, pickFiles, resizeImage, $, $$ } from "../core.js";
+import { confirmBox, numberBox, api, esc, guard, toast, PALETTE, initials, textColorFor, fmtDay, avatar, canArrange, isGov, state, pickFiles, resizeImage, $, $$ } from "../core.js";
 import { miniStage } from "../stage-mini.js";
 
 const W = 160, H = 100; // svg units; x% * 1.6, y% * 1
@@ -149,7 +149,7 @@ export default async function formations(view) {
   function renderScenes() {
     $("#scenes").innerHTML = doc.data.scenes.map((s, i) => {
       const ds = dancers().filter((d) => s.pos[d.id]);
-      return `<div class="scene ${i === sceneIdx ? "on" : ""}" data-i="${i}">${miniStage(ds.map((d) => s.pos[d.id]), { colors: ds.map((d) => d.color), w: 160, h: 100 })}
+      return `<div class="scene ${i === sceneIdx ? "on" : ""}" data-i="${i}">${miniStage(ds.map((d) => s.pos[d.id]), { colors: ds.map((d) => d.color), photos: ds.map((d) => photoOf(d)), w: 160, h: 100 })}
         <div class="nm"><span>${i + 1}. ${esc(s.name)}</span><span class="muted">${s.counts}×8</span></div></div>`;
     }).join("") + (edit ? `<div class="scene add" id="addScene">+ Formation</div>` : "");
     $$("#scenes .scene[data-i]").forEach((el) => (el.onclick = () => { stop(); sceneIdx = +el.dataset.i; syncScene(); }));
@@ -421,9 +421,9 @@ export default async function formations(view) {
     members.filter((m) => !used.has(m.id)).forEach((m) => addDancer(m.full_name, m.color, m.id));
     renderAll();
   };
-  $("#addN").onclick = () => {
-    const n = +prompt("How many dancers to add?", "13");
-    if (n > 0 && n <= 40) { const base = dancers().length; for (let i = 0; i < n; i++) addDancer(`Dancer ${base + i + 1}`); renderAll(); }
+  $("#addN").onclick = async () => {
+    const n = await numberBox("How many dancers to add?", { value: 13, min: 1, max: 40, presets: [8, 10, 13, 15, 20], ok: "Add" });
+    if (n) { const base = dancers().length; for (let i = 0; i < n; i++) addDancer(`Dancer ${base + i + 1}`); renderAll(); }
   };
   $("#fTitle").oninput = markDirty;
   $("#fEvent").onchange = markDirty;

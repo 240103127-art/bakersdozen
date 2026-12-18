@@ -73,8 +73,8 @@ export default async function attendance(view) {
 
   $("#newReh")?.addEventListener("click", () => openModal(`<h2>New rehearsal</h2>
     <form id="rf"><div class="row"><label class="f"><span>Date</span><input type="date" name="date" value="${isoDate(new Date())}" required></label>
-    <label class="f"><span>Start</span><input type="time" name="start_time" value="18:00" required></label>
-    <label class="f"><span>End</span><input type="time" name="end_time" value="20:00"></label></div>
+    <label class="f"><span>Start</span><input type="time" name="start_time" value="17:30" required></label>
+    <label class="f"><span>End</span><input type="time" name="end_time" value="20:30"></label></div>
     <label class="f"><span>Location</span><input name="location" value="Dance hall"></label>
     <label class="f"><span>Note (what we'll work on)</span><input name="note" placeholder="Clean the chorus, formations 3-5"></label>
     <div class="actions"><button class="btn btn-red">Create</button><button type="button" class="btn btn-ghost" data-close>Cancel</button></div></form>`,

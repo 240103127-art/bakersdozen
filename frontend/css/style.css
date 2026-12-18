@@ -485,6 +485,14 @@ body.chat-open .chat { transform: none; opacity: 1; pointer-events: auto; }
 .confirm-msg { font-family: var(--display); font-weight: 800; letter-spacing: .5px; text-transform: uppercase; font-size: 24px; line-height: 1.15; margin: 0 0 22px; color: var(--white); }
 .confirm-actions { display: flex; gap: 10px; justify-content: center; }
 .confirm-actions .btn { flex: 1; justify-content: center; }
+.num-pick { display: flex; gap: 10px; justify-content: center; align-items: stretch; margin-bottom: 14px; }
+.num-pick .btn { flex: 0 0 56px; justify-content: center; font-size: 26px; padding: 0; }
+.num-pick input { width: 120px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; padding: 8px 6px; -moz-appearance: textfield; }
+.num-pick input::-webkit-outer-spin-button, .num-pick input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.num-presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+.num-presets:empty { display: none; }
+.chip-btn { background: #0b0b0b; border: 1px solid var(--line); color: var(--white); font-family: var(--display); font-weight: 700; font-size: 18px; padding: 4px 16px; border-radius: 999px; cursor: pointer; }
+.chip-btn:hover { border-color: var(--yellow); color: var(--yellow); }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 80px); z-index: 95; background: var(--white); color: #000; opacity: 0;
